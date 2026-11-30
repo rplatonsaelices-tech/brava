@@ -10,7 +10,11 @@ Portal y CRM para dueños de negocios físicos, startups e infoproductores que q
 - **Clientes objetivo**: negocios físicos, startups e infoproductores.
 - **Prioridad de lanzamiento**: Fase 1 (CRM), Fase 3 (Equipo) y Fase 4 (Marketing y automatizaciones).
 - **Marca**: se muestra el logotipo de BRAVA, no el nombre completo. Estética profesional en negro, blanco y plata, con detalles en burdeos.
-- **Precio**: cuota mensual por usuario, 87,90 €.
+- **Precios** (sin límite de personas en el equipo en ningún plan; 14 días de prueba gratis):
+  - Mensual: 97 €/mes
+  - Anual: 970 €/año (2 meses gratis)
+  - Fundadores (de por vida, con todas las actualizaciones): 47 €/mes o 470 €/año
+- **Diferenciador**: módulo **MATCH**, un directorio de fundadores y negocios de la plataforma donde la IA recomienda contactos según lo que necesitas. Será lo último que se construya.
 
 ## Hoja de ruta
 
@@ -25,7 +29,8 @@ Portal y CRM para dueños de negocios físicos, startups e infoproductores que q
 | 5 | Formaciones | Pendiente |
 | 6 | Proveedores e inventario | Pendiente |
 | 7 | Informes: Google Analytics 4 y Tag Manager | Pendiente |
-| 8 | Suscripciones de BRAVA y panel de superadministración | Pendiente |
+| 8 | Suscripciones de BRAVA (planes, prueba gratuita, precio fundadores) y panel de superadministración | Pendiente |
+| 9 | MATCH: directorio de negocios y recomendaciones de contactos con IA | Pendiente |
 
 ## Tecnología
 

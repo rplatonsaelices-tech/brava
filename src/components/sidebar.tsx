@@ -57,7 +57,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function Brand() {
   return (
     <Link href="/panel" className="flex items-center gap-3 px-3">
-      <BravaLogo size={34} />
+      <BravaLogo size={42} />
       <div className="leading-tight">
         <p className="text-sm font-semibold">{company.name}</p>
         <p className="text-xs text-muted">{company.plan}</p>

@@ -8,7 +8,7 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute left-1/2 top-1/3 h-96 w-96 -translate-x-1/2 rounded-full bg-brand/25 blur-[120px]" />
       <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface/90 p-8 backdrop-blur">
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
-          <BravaLogo size={56} />
+          <BravaLogo size={132} />
           <div>
             <h1 className="text-xl font-semibold">
               <span className="text-silver-gradient">Bienvenida de nuevo</span>

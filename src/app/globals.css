@@ -14,9 +14,9 @@
   --muted: #9a9ca5;
   --silver: #c8cad0;
   --silver-dim: #7d808a;
-  --brand: #7d1d2c;
-  --brand-strong: #a12a3d;
-  --brand-soft: rgba(161, 42, 61, 0.16);
+  --brand: #661923; /* burdeos oficial de BRAVA */
+  --brand-strong: #8c2433; /* versión más clara para detalles sobre negro */
+  --brand-soft: rgba(140, 36, 51, 0.18);
   --success: #4fae7f;
   --danger: #d0566b;
 }

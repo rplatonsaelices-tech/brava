@@ -30,8 +30,8 @@ export function RevenueChart({ data }: { data: Point[] }) {
       >
         <defs>
           <linearGradient id="rev-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#a12a3d" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#a12a3d" stopOpacity="0" />
+            <stop offset="0%" stopColor="#8c2433" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#8c2433" stopOpacity="0" />
           </linearGradient>
         </defs>
         {gridValues.map((v) => (
@@ -60,7 +60,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
             <circle cx={px} cy={py} r="10" fill="transparent" />
           </g>
         ))}
-        <circle cx={last[0]} cy={last[1]} r="4.5" fill="#a12a3d" stroke="#fff" strokeWidth="1.5" />
+        <circle cx={last[0]} cy={last[1]} r="4.5" fill="#8c2433" stroke="#fff" strokeWidth="1.5" />
       </svg>
       <div className="flex justify-between px-1 pt-1 text-[11px] text-silver-dim">
         {data.map((d, i) => (

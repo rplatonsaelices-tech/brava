@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Bell, Search } from "lucide-react";
-import { currentUser } from "@/lib/demo-data";
 
 export function PageHeader({
   title,
@@ -24,7 +23,11 @@ export function PageHeader({
   );
 }
 
-export function TopBar() {
+export function TopBar({
+  user,
+}: {
+  user: { name: string; role: string; initials: string };
+}) {
   return (
     <div className="hidden items-center justify-between gap-4 border-b border-border px-8 py-3 lg:flex">
       <label className="flex w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted focus-within:border-silver-dim">
@@ -44,10 +47,10 @@ export function TopBar() {
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-strong" />
         </button>
         <div className="flex items-center gap-3">
-          <Avatar initials={currentUser.initials} />
+          <Avatar initials={user.initials} />
           <div className="leading-tight">
-            <p className="text-sm font-medium">{currentUser.name}</p>
-            <p className="text-xs text-muted">{currentUser.role}</p>
+            <p className="text-sm font-medium">{user.name}</p>
+            <p className="text-xs text-muted">{user.role}</p>
           </div>
         </div>
       </div>

@@ -22,8 +22,10 @@ import {
   tasks,
   team,
 } from "@/lib/demo-data";
+import { getPortalContext } from "@/lib/session";
 
-export default function PanelPage() {
+export default async function PanelPage() {
+  const ctx = await getPortalContext();
   const stageTotals = pipelineStages.map((s) => {
     const list = deals.filter((d) => d.stage === s.id);
     return {
@@ -39,8 +41,8 @@ export default function PanelPage() {
   return (
     <>
       <PageHeader
-        title="Buenos días, Laura"
-        subtitle="Así va tu negocio hoy, lunes 30 de noviembre."
+        title={`Hola, ${ctx.user.firstName}`}
+        subtitle="Así va tu negocio hoy."
         actions={
           <>
             <Button variant="ghost">Exportar</Button>

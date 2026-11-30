@@ -20,7 +20,7 @@ Portal y CRM para dueños de negocios físicos, startups e infoproductores que q
 
 | Fase | Módulo | Estado |
 |---|---|---|
-| 0 | Cimientos: acceso, multiempresa, roles y diseño base | Diseño base hecho |
+| 0 | Cimientos: acceso, multiempresa, roles y diseño base | Hecho, pendiente de activar con la clave de Supabase |
 | 1 | CRM: pipeline, contactos, tareas y panel principal | Prototipo |
 | 2 | Finanzas: ingresos, gastos, Stripe y Whop | Pendiente |
 | 3 | Equipo: KPIs, objetivos y calendarios | Prototipo |
@@ -49,7 +49,10 @@ Abre http://localhost:3000.
 
 ## Estructura
 
-- `src/app/page.tsx`: pantalla de acceso
+- `src/app/(auth)/`: acceso, registro y acciones de sesión
+- `src/proxy.ts`: protege el portal (sin sesión → /acceso)
+- `src/lib/supabase/`: conexión con Supabase
+- `supabase/migrations/`: estructura de la base de datos (tablas y reglas de seguridad)
 - `src/app/(app)/`: secciones del portal (panel, pipeline, contactos, tareas, objetivos, calendario, automatizaciones, estudio IA…)
 - `src/components/`: componentes reutilizables (menú, tarjetas, logotipo…)
 - `src/lib/demo-data.ts`: datos de ejemplo del prototipo

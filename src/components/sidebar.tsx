@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock, Menu, X } from "lucide-react";
+import { LogOut, Lock, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { BravaLogo } from "./brava-logo";
 import { navGroups } from "./nav";
-import { company } from "@/lib/demo-data";
+import { signOut } from "@/app/(auth)/actions";
+
+type SidebarProps = { orgName: string; subtitle: string };
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -54,32 +56,47 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Brand() {
+function SignOutButton() {
+  return (
+    <form action={signOut} className="mt-auto">
+      <button
+        type="submit"
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2/60 hover:text-text"
+      >
+        <LogOut size={17} className="text-silver-dim" />
+        Cerrar sesión
+      </button>
+    </form>
+  );
+}
+
+function Brand({ orgName, subtitle }: SidebarProps) {
   return (
     <Link href="/panel" className="flex items-center gap-3 px-3">
       <BravaLogo size={42} />
       <div className="leading-tight">
-        <p className="text-sm font-semibold">{company.name}</p>
-        <p className="text-xs text-muted">{company.plan}</p>
+        <p className="text-sm font-semibold">{orgName}</p>
+        <p className="text-xs text-muted">{subtitle}</p>
       </div>
     </Link>
   );
 }
 
-export function Sidebar() {
+export function Sidebar(props: SidebarProps) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       {/* Escritorio */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-8 overflow-y-auto border-r border-border bg-surface px-3 py-6 lg:flex">
-        <Brand />
+        <Brand {...props} />
         <NavLinks />
+        <SignOutButton />
       </aside>
 
       {/* Móvil */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface px-4 py-3 lg:hidden">
-        <Brand />
+        <Brand {...props} />
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -99,7 +116,7 @@ export function Sidebar() {
           />
           <aside className="relative flex h-full w-72 flex-col gap-8 overflow-y-auto border-r border-border bg-surface px-3 py-6">
             <div className="flex items-center justify-between">
-              <Brand />
+              <Brand {...props} />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -110,6 +127,7 @@ export function Sidebar() {
               </button>
             </div>
             <NavLinks onNavigate={() => setOpen(false)} />
+            <SignOutButton />
           </aside>
         </div>
       )}

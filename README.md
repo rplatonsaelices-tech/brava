@@ -32,6 +32,8 @@ Portal y CRM para dueños de negocios físicos, startups e infoproductores que q
 | 8 | Suscripciones de BRAVA (planes, prueba gratuita, precio fundadores) y panel de superadministración | Pendiente |
 | 9 | MATCH: directorio de negocios y recomendaciones de contactos con IA | Pendiente |
 
+Añadidos para más adelante (redes sociales por separado, checklist de implementación, formación propia de BRAVA, auditorías de estrategia…): ver [`docs/ideas-pendientes.md`](docs/ideas-pendientes.md).
+
 ## Tecnología
 
 - [Next.js](https://nextjs.org) con TypeScript y Tailwind CSS

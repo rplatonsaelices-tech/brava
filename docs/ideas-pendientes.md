@@ -16,6 +16,34 @@ Ambos pueden reutilizar los mismos componentes (módulos, lecciones, progreso), 
 - Una sección propia en el menú para cada red (YouTube, Instagram, LinkedIn, TikTok…), con submenús.
 - En cada una: métricas, contenido publicado, calendario de publicaciones y estado de la conexión con la API oficial.
 - Relacionado con la Fase 4B (Estudio de contenido IA y publicación en Meta).
+- Submenú de cada red:
+  - **Mi canal / mi perfil**
+  - **Competidores**
+  - **Guardados** (biblioteca de ideas)
+  - **Agente IA**
+  - **Ideas**
+
+### 1.1 Espiar a la competencia por red social
+
+Objetivo: ver qué contenido le funciona a la competencia y sacar ideas ganadoras para modelarlas a la marca del cliente.
+
+- **Añadir competidores**: botón "Investigar canal" para seguir una cuenta.
+- **Selector** para ver los canales seguidos, todos o uno a uno.
+- **Cuadrícula de publicaciones** de los competidores: miniatura, título, duración, cuenta y antigüedad.
+- **Métricas de cada publicación**:
+  - visualizaciones
+  - % de interacción
+  - **multiplicador de rendimiento** (por ejemplo "23,5x"): cuánto ha rendido frente a la media de esa cuenta, para detectar los contenidos que se salen de lo normal
+- **Ordenar por**: mejor rendimiento, más vistas, más recientes, más interacción, más comentarios.
+- **Filtrar por periodo**: última semana, último mes, todo…
+- **Guardar** una publicación en "Guardados" para usarla después.
+- **Transcripción** del vídeo, para analizar el guion.
+- **Conexión con el Estudio de contenido IA**: desde una publicación ganadora, pedir a Claude que analice por qué funciona y que la adapte a la voz de la marca. El patrón se modela; el contenido nunca se copia.
+- **Fuentes de datos oficiales** (sin *scraping*):
+  - **YouTube Data API**: estadísticas públicas de vídeos de cualquier canal.
+  - **Instagram (Business Discovery)**: publicaciones de cuentas de empresa o creador, con me gusta y comentarios.
+  - **Biblioteca de anuncios de Meta**: anuncios de la competencia.
+  - **LinkedIn y TikTok**: sus APIs no permiten consultar a terceros de forma libre, así que habrá que estudiar alternativas, como guardar contenido manualmente.
 
 ## 2. Checklist de implementación
 

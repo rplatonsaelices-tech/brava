@@ -10,7 +10,7 @@ src/input.css           Sistema de diseño: tokens de color, tipografías y comp
 assets/css/styles.css   CSS compilado (no editar a mano)
 assets/js/main.js       Animaciones e interacciones, una función init por sección
 assets/vendor/          cobe (globo 3D) y lenis (scroll suave), copiados desde node_modules
-assets/img/             Logo BRAVA y placeholders/ (imágenes provisionales)
+assets/img/             Símbolo BRAVA, proyectos/ (esfera de proyectos) y placeholders/
 scripts/vendor.mjs      Copia las librerías de node_modules a assets/vendor
 ```
 

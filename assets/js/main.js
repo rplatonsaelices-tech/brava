@@ -134,8 +134,8 @@ function initHeader() {
     closeMenu = () => set(false);
   }
 
-  // Countdown to the next 28 December (doors open)
-  const box = $('[aria-label="Time until enrolment opens"]', header);
+  // Countdown to the next 28 December (doors close)
+  const box = $('[aria-label="Tiempo hasta el cierre de puertas"]', header);
   if (box) {
     const cells = $$(':scope > span', box);
     const now = new Date();
@@ -262,13 +262,13 @@ function initVSL() {
    ------------------------------------------------------------------------- */
 function initCounters() {
   const stats = $$('#data .h-stat');
-  const targets = [6, 3214560]; // placeholders: 6M+ data points, $ member wins
+  const targets = [5, 70000]; // 5M€+ facturación, +70.000 leads cualificados
   stats.forEach((stat, i) => {
     const num = $(':scope > span > span', stat);
     if (!num) return;
     const target = targets[i] ?? 100;
     onceInView(stat, () => {
-      tween(2200, (t) => (num.textContent = Math.round(target * t).toLocaleString('en-US')), easeOut);
+      tween(2200, (t) => (num.textContent = Math.round(target * t).toLocaleString('es-ES', { useGrouping: true })), easeOut);
     });
   });
 }
@@ -346,7 +346,7 @@ function initMarquees() {
 }
 
 /* -------------------------------------------------------------------------
-   Global footprint: cobe globe + pulsing markers
+   Hero: cobe globe + pulsing markers
    ------------------------------------------------------------------------- */
 const COUNTRIES = [
   [51.5, -0.13], [53.35, -6.26], [48.86, 2.35], [50.85, 4.35], [52.37, 4.9], [49.61, 6.13], [46.95, 7.45],
@@ -357,9 +357,9 @@ const COUNTRIES = [
 ];
 
 function initGlobe() {
-  const canvas = $('#scaling canvas[data-cursor="drag"]');
+  const canvas = $('[data-hero-globe] canvas[data-cursor="drag"]');
   if (!canvas) return;
-  const box = canvas.parentElement.parentElement; // aspect-square
+  const box = canvas.closest('.aspect-square');
   // cobe wraps the canvas in its own div (holding the marker anchors) on
   // every create: drop the previous wrapper before creating a new globe.
   const unwrap = () => {
@@ -1323,7 +1323,7 @@ function initQuiz() {
         : pct >= 55
           ? ['Close', 'You share most of the profile. Read the blueprint below and see where the gaps are.', '--color-amber']
           : ['Not yet', "That's worth knowing before you join. Come back when the timing is right.", '--color-infra'];
-    qHost.innerHTML = `<div class="py-8"><span class="chip chip-mono"><span class="dot" style="background:var(${col})"></span>Your result · ${pct}/100</span><p class="mt-5 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">${title}</p><p class="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">${text}</p><div class="mt-7 flex flex-wrap gap-3"><a href="#join" class="btn btn-primary">DM “77” To Apply</a><button type="button" class="btn btn-ghost" data-restart>Start again</button></div></div>`;
+    qHost.innerHTML = `<div class="py-8"><span class="chip chip-mono"><span class="dot" style="background:var(${col})"></span>Your result · ${pct}/100</span><p class="mt-5 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">${title}</p><p class="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">${text}</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://www.instagram.com/radhaplaton__/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Envía “LISTO” a Radha</a><button type="button" class="btn btn-ghost" data-restart>Start again</button></div></div>`;
     $('[data-restart]', qHost).addEventListener('click', () => {
       answers.length = 0;
       segs.forEach((s) => (s.style.transform = 'scaleX(0)'));
@@ -1382,8 +1382,8 @@ function initJoin() {
   const note = price.nextElementSibling;
   const payLink = $('button.meta.mt-5', section);
   const PLANS = {
-    monthly: { amount: '1,500', per: '/ month', note: 'gbp 1,500 to start, then 11 monthly payments of gbp 1,500.' },
-    annual: { amount: '15,000', per: '/ year', note: 'gbp 15,000 paid once for the full 12 months. You save gbp 3,000.' },
+    monthly: { amount: '1.667', per: '/ mes', note: '1.667€ para empezar, después 11 pagos mensuales de 1.667€.' },
+    annual: { amount: '17.000', per: '/ año', note: '17.000€ en un único pago por los 12 meses. Ahorras 3.000€.' },
   };
   const set = (plan) => {
     const isA = plan === 'annual';
@@ -1395,8 +1395,8 @@ function initJoin() {
     price.style.transition = 'opacity 200ms';
     price.style.opacity = '0';
     setTimeout(() => {
-      price.childNodes[1].textContent = p.amount;
-      price.lastElementChild.textContent = p.per;
+      $('[data-amount]', price).textContent = p.amount;
+      $('[data-per]', price).textContent = p.per;
       note.textContent = p.note;
       price.style.opacity = '1';
     }, 180);
@@ -1518,6 +1518,143 @@ function initDotLogo() {
 /* -------------------------------------------------------------------------
    Boot
    ------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------
+   Proyectos: draggable sphere of project images + lightbox
+   ------------------------------------------------------------------------- */
+function initSphere() {
+  const sphere = $('[data-sphere]');
+  if (!sphere) return;
+  manual(sphere);
+  const nodes = $$('.node', sphere);
+  const N = nodes.length;
+  // Even spread over the sphere (Fibonacci lattice)
+  const pts = nodes.map((_, i) => {
+    const y = 1 - ((i + 0.5) * 2) / N;
+    const r = Math.sqrt(1 - y * y);
+    const th = i * Math.PI * (3 - Math.sqrt(5));
+    return [Math.cos(th) * r, y, Math.sin(th) * r];
+  });
+
+  let size = 520, R = 208;
+  let rotY = 0, rotX = -0.32, vY = 0, vX = 0;
+  let dragging = false, moved = 0, lastX = 0, lastY = 0, visible = false;
+  const auto = reduceMotion ? 0 : 0.0032;
+
+  const layout = () => {
+    size = Math.min(520, sphere.parentElement.clientWidth);
+    R = size * 0.4;
+    sphere.style.width = sphere.style.height = `${size}px`;
+    const ns = size * 0.16;
+    nodes.forEach((n) => (n.style.width = n.style.height = `${ns}px`));
+  };
+
+  const render = () => {
+    const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const c = size / 2;
+    pts.forEach(([x, y, z], i) => {
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx;
+      const z2 = y * sx + z1 * cx; // +1 = facing the viewer
+      const s = 0.88 + 0.32 * z2;
+      const o = clamp((s - 0.695) / 0.3, 0, 1);
+      const n = nodes[i];
+      n.style.transform = `translate(-50%, -50%) translate(${(c + x1 * R).toFixed(2)}px, ${(c + y2 * R).toFixed(2)}px) scale(${s.toFixed(3)})`;
+      n.style.zIndex = String(Math.round(1000 + z2 * 200));
+      n.style.opacity = o.toFixed(2);
+      n.style.pointerEvents = o > 0.2 ? 'auto' : 'none';
+      n.tabIndex = o > 0.6 ? 0 : -1;
+    });
+  };
+
+  const loop = () => {
+    if (visible || dragging) {
+      if (!dragging) {
+        rotY += auto + vY;
+        rotX += vX;
+        vY *= 0.95;
+        vX *= 0.92;
+      }
+      rotX = clamp(rotX, -1.1, 1.1);
+      render();
+    }
+    requestAnimationFrame(loop);
+  };
+
+  sphere.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = true;
+    moved = 0;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    sphere.classList.add('is-dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    vY = dx * 0.006;
+    vX = -dy * 0.004;
+    rotY += vY;
+    rotX += vX;
+  });
+  const end = () => {
+    dragging = false;
+    sphere.classList.remove('is-dragging');
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+
+  // Lightbox
+  const box = document.createElement('div');
+  box.className = 'sphere-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Proyecto ampliado');
+  box.innerHTML =
+    '<figure><span class="pframe"><img alt=""></span><figcaption class="meta mt-4 text-center"></figcaption></figure>' +
+    '<button type="button" class="sphere-lightbox-close" aria-label="Cerrar">×</button>';
+  document.body.appendChild(box);
+  const bigImg = $('img', box);
+  const caption = $('figcaption', box);
+  let opener = null;
+  const close = () => {
+    box.classList.remove('open');
+    lenis?.start();
+    opener?.focus({ preventScroll: true });
+  };
+  box.addEventListener('click', (e) => {
+    if (!e.target.closest('img')) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && box.classList.contains('open')) close();
+  });
+  nodes.forEach((n) =>
+    n.addEventListener('click', () => {
+      if (moved > 6) return; // it was a drag, not a tap
+      const img = $('img', n);
+      bigImg.src = img.src;
+      bigImg.alt = img.alt;
+      caption.textContent = img.alt;
+      opener = n;
+      box.classList.add('open');
+      lenis?.stop();
+      $('.sphere-lightbox-close', box).focus({ preventScroll: true });
+    })
+  );
+
+  layout();
+  render();
+  window.addEventListener('resize', () => {
+    layout();
+    render();
+  });
+  watchInView(sphere, (v) => (visible = v));
+  requestAnimationFrame(loop);
+}
+
 function boot() {
   initScroll();
   initHeader();
@@ -1525,6 +1662,7 @@ function boot() {
   initVenn();
   initPhases();
   initScanner();
+  initSphere();
   initProtocol();
   initConsulting();
   initCadence();

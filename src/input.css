@@ -6,6 +6,7 @@
 
 /* Scan the page markup and scripts for utility classes */
 @source "../index.html";
+@source "../auditoria.html";
 @source "../assets/js";
 
 @theme {
@@ -620,4 +621,30 @@ header.is-scrolled {
   color: var(--color-ink);
   font-size: 1.5rem;
   line-height: 1;
+}
+
+/* Brand audit: full-screen question flow */
+.audit-flow {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-paper);
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.audit-flow.is-open {
+  opacity: 1;
+}
+.audit-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+html.audit-open,
+html.audit-open body {
+  overflow: hidden;
 }

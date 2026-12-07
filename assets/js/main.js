@@ -1614,11 +1614,16 @@ function initSphere() {
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', 'Proyecto ampliado');
   box.innerHTML =
-    '<figure><span class="pframe"><img alt=""></span><figcaption class="meta mt-4 text-center"></figcaption></figure>' +
+    '<figure class="lb-card"><img alt=""><figcaption><p class="lb-title"></p><p class="lb-text"></p></figcaption></figure>' +
     '<button type="button" class="sphere-lightbox-close" aria-label="Cerrar">×</button>';
   document.body.appendChild(box);
   const bigImg = $('img', box);
-  const caption = $('figcaption', box);
+  const lbTitle = $('.lb-title', box);
+  const lbText = $('.lb-text', box);
+  let info = {};
+  try {
+    info = JSON.parse($('#proyectos-info')?.textContent || '{}');
+  } catch {}
   let opener = null;
   const close = () => {
     box.classList.remove('open');
@@ -1626,7 +1631,7 @@ function initSphere() {
     opener?.focus({ preventScroll: true });
   };
   box.addEventListener('click', (e) => {
-    if (!e.target.closest('img')) close();
+    if (!e.target.closest('figure') || e.target.closest('.sphere-lightbox-close')) close();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && box.classList.contains('open')) close();
@@ -1637,7 +1642,10 @@ function initSphere() {
       const img = $('img', n);
       bigImg.src = img.src;
       bigImg.alt = img.alt;
-      caption.textContent = img.alt;
+      const d = info[img.getAttribute('src').split('/').pop()] || {};
+      lbTitle.textContent = d.titulo || img.alt;
+      lbText.textContent = d.texto || '';
+      lbText.hidden = !d.texto;
       opener = n;
       box.classList.add('open');
       lenis?.stop();

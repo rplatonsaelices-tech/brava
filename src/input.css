@@ -28,6 +28,7 @@
 
   /* Accents */
   --color-aqua: #43dee0;
+  --color-burgundy: #7d1530;
   --color-amber: #ffa201;
   --color-yellow: #f6d201;
   --color-green: #08a269;
@@ -202,7 +203,7 @@
     bottom: 0.06em;
     height: 0.36em;
     z-index: -1;
-    background: color-mix(in srgb, var(--color-aqua) 42%, transparent);
+    background: color-mix(in srgb, var(--color-burgundy) 88%, transparent);
     border-radius: 2px;
     transform: scaleX(0);
     transform-origin: left center;
@@ -573,19 +574,39 @@ header.is-scrolled {
   visibility: visible;
   transition: opacity 300ms ease;
 }
-.sphere-lightbox figure {
-  width: min(78vw, 440px);
+.sphere-lightbox .lb-card {
+  width: min(86vw, 420px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9);
   transform: scale(0.94);
   transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.sphere-lightbox.open figure { transform: none; }
-.sphere-lightbox .pframe {
-  height: auto;
+.sphere-lightbox.open .lb-card { transform: none; }
+.sphere-lightbox .lb-card img {
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
-  padding: 6px;
-  border-radius: 14px;
+  max-height: 60svh;
+  object-fit: cover;
+  background: var(--color-wash);
 }
-.sphere-lightbox .pframe img { border-radius: 9px; }
+.sphere-lightbox figcaption { padding: 1.25rem 1.5rem 1.5rem; }
+.sphere-lightbox .lb-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.sphere-lightbox .lb-text {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
 .sphere-lightbox-close {
   position: absolute;
   top: 1.25rem;

@@ -648,3 +648,32 @@ html.audit-open,
 html.audit-open body {
   overflow: hidden;
 }
+
+/* Language switch (header) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--color-line-strong);
+}
+.lang-switch button {
+  padding: 0.5rem 0.2rem;
+  color: var(--color-soft);
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 220ms ease;
+}
+.lang-switch button:hover,
+.lang-switch button[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.lang-switch button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-burgundy);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}

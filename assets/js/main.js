@@ -3,6 +3,7 @@
    Vanilla JS, no build step. Each section has its own init function.
    ========================================================================= */
 import createGlobe from '../vendor/cobe.esm.js';
+import { initLang, onLang, t } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -1213,33 +1214,140 @@ function initEffort() {
 /* -------------------------------------------------------------------------
    Who it's for: Fit Scorecard quiz + blueprint bars
    ------------------------------------------------------------------------- */
+/* Fit Scorecard. Points per answer add up to a score out of 100
+   (question 1, the sector, is asked for context and scores 0). */
+const o = (es, en, p) => ({ es, en, p });
 const QUIZ = [
-  { group: 0, q: 'How long have you done the thing you teach?', a: ['5+ years', '2 to 5 years', "I teach something I haven't done myself yet"] },
-  { group: 0, q: 'What does your current offer bring in each month?', a: ['$10k+ a month', '$3k to $10k a month', 'Under $3k a month'] },
-  { group: 0, q: 'Which best describes what you do?', a: ['Business coach, consultant or expert', 'Something adjacent to business', 'Fitness, life coaching, health or personal development'] },
-  { group: 0, q: 'Do you have a $3k+ offer with real traction?', a: ['Yes, with paying clients and case studies', 'Yes, but few results so far', 'Not yet'] },
-  { group: 0, q: 'How is your content performing?', a: ['Consistent, but stuck on a plateau', 'Inconsistent', "I don't create content yet"] },
-  { group: 0, q: 'How do most clients enrol today?', a: ['Through conversations and referrals', 'Mostly sales calls', 'I rarely enrol new clients'] },
-  { group: 1, q: 'What are you building towards?', a: ['Something truly iconic in my market', 'A steady, comfortable business', "I'm not sure yet"] },
-  { group: 1, q: 'How do you feel about sales calls?', a: ['I want out of the sales call model', "They're fine for now", 'I love them'] },
-  { group: 1, q: 'Where do you want to stand in your niche?', a: ['THE authority', 'A respected name', "I don't mind"] },
-  { group: 1, q: 'What matters more to you?', a: ['An evergreen brand that compounds', 'The next launch', 'Quick wins'] },
-  { group: 1, q: 'How do you want to grow?', a: ['Lean team, fat margins', 'Bigger team, more output', 'Whatever it takes'] },
-  { group: 1, q: 'What should the business fund?', a: ['A big life', 'Stability', "I haven't thought about it"] },
-  { group: 2, q: 'How do you invest in your own education?', a: ['Aggressively, often in several programs', 'Occasionally', 'Rarely'] },
-  { group: 2, q: 'When you learn something new…', a: ['I ship it within 48 hours', 'I get to it eventually', 'I wait for the perfect moment'] },
-  { group: 2, q: 'When a previous program did not work out…', a: ['I owned my part of it', 'It was a bit of both', 'The coach was the problem'] },
-  { group: 2, q: 'Can you stay patient through a 6 to 9 month build phase?', a: ['Yes, I think in years', 'Probably', 'I need results in weeks'] },
-  { group: 2, q: 'Do you need a guarantee to commit?', a: ['No, I bet on myself', 'It would help', 'Yes'] },
-  { group: 2, q: 'When the plan says one thing and your gut says another…', a: ['I follow the data and the plan', 'I mix both', 'I do my own thing'] },
-  { group: 2, q: 'Can you protect time for consistent execution?', a: ['Yes, my calendar is under control', 'Mostly', 'Not right now'] },
-  { group: 2, q: 'How do you show up in a community?', a: ['I give energy and show up live', 'I lurk and learn', "I'd rather work alone"] },
+  { group: 0, q: { es: '¿En qué sector está tu negocio?', en: 'Which sector is your business in?' }, a: [
+    o('Inmobiliario', 'Real estate', 0),
+    o('Salud y bienestar', 'Health & wellness', 0),
+    o('Ecommerce', 'Ecommerce', 0),
+    o('Marca personal e infoproductos', 'Personal brand & online courses', 0),
+    o('Construcción, arquitectura y reformas', 'Construction, architecture & renovation', 0),
+    o('Creativo (foto, vídeo, consultoría, growth, media buying)', 'Creative (photo, video, consulting, growth, media buying)', 0),
+    o('Otro', 'Other', 0),
+  ] },
+  { group: 0, q: { es: '¿Cuánto tiempo llevas intentando escalar tu negocio?', en: 'How long have you been trying to scale your business?' }, a: [
+    o('1-2 años', '1-2 years', 3), o('3-5 años', '3-5 years', 5), o('6-10 años', '6-10 years', 5), o('+10 años', '10+ years', 4),
+  ] },
+  { group: 0, revenue: true, q: { es: '¿Cuánto factura al mes tu negocio de forma recurrente?', en: 'What does your business bring in each month, recurring?' }, a: [
+    o('Menos de 5K €', 'Under €5K', 0), o('5-10K €', '€5-10K', 1), o('10-20K €', '€10-20K', 4), o('20-30K €', '€20-30K', 8), o('30-50K €', '€30-50K', 10), o('+50K €', '€50K+', 10),
+  ] },
+  { group: 0, q: { es: '¿Cuántas personas hay en tu equipo (sin contarte)?', en: 'How many people are on your team (not counting you)?' }, a: [
+    o('Solo yo', 'Just me', 0), o('1-2', '1-2', 3), o('3-10', '3-10', 5), o('+10', '10+', 3),
+  ] },
+  { group: 0, q: { es: '¿Tu oferta principal tiene tracción real?', en: 'Does your main offer have real traction?' }, a: [
+    o('Sí, con clientes que pagan y casos de éxito', 'Yes, paying clients and case studies', 5), o('Sí, pero con pocos resultados', 'Yes, but few results', 2), o('Todavía no', 'Not yet', 0),
+  ] },
+  { group: 0, q: { es: '¿Cómo te llegan hoy la mayoría de clientes?', en: 'How do most clients reach you today?' }, a: [
+    o('Recomendaciones y boca a boca, sin sistema', 'Referrals and word of mouth, no system', 5),
+    o('Mezcla de contenido, anuncios y llamadas', 'Mix of content, ads and calls', 4),
+    o('Ya tengo un sistema que funciona', 'I already have a working system', 2),
+    o('Rara vez entran clientes nuevos', 'New clients rarely come in', 1),
+  ] },
+  { group: 0, q: { es: '¿Cuántas decisiones del negocio pasan por ti?', en: 'How many business decisions go through you?' }, a: [
+    o('Casi todas', 'Almost all', 5), o('La mayoría', 'Most', 4), o('Pocas, el equipo decide', 'Few, the team decides', 1),
+  ] },
+
+  { group: 1, q: { es: '¿Hacia qué estás construyendo?', en: 'What are you building towards?' }, a: [
+    o('Una marca de referencia en mi mercado', 'A reference brand in my market', 5), o('Un negocio estable y cómodo', 'A steady, comfortable business', 2), o('Aún no lo sé', "I'm not sure yet", 0),
+  ] },
+  { group: 1, q: { es: '¿Qué quieres lograr en los próximos 12 meses?', en: 'What do you want in the next 12 months?' }, a: [
+    o('Que el negocio funcione sin depender de mí', 'A business that runs without me', 5), o('Facturar más con el equipo que tengo', 'More revenue with my current team', 4), o('Más clientes rápido', 'More clients, fast', 2),
+  ] },
+  { group: 1, q: { es: '¿Cómo quieres crecer?', en: 'How do you want to grow?' }, a: [
+    o('Equipo ajustado y buenos márgenes', 'Lean team, fat margins', 5), o('Equipo más grande, más producción', 'Bigger team, more output', 3), o('Lo que haga falta', 'Whatever it takes', 1),
+  ] },
+  { group: 1, q: { es: '¿Qué debería financiar tu negocio?', en: 'What should the business fund?' }, a: [
+    o('Libertad de tiempo y una vida grande', 'Time freedom and a big life', 5), o('Estabilidad', 'Stability', 3), o('No lo he pensado', "I haven't thought about it", 1),
+  ] },
+  { group: 1, q: { es: '¿Dónde quieres posicionarte en tu sector?', en: 'Where do you want to stand in your sector?' }, a: [
+    o('Como LA referencia', 'THE reference', 5), o('Como un nombre respetado', 'A respected name', 3), o('Me da igual', "I don't mind", 0),
+  ] },
+  { group: 1, q: { es: '¿Qué te importa más?', en: 'What matters more to you?' }, a: [
+    o('Un sistema que se acumula y crece', 'A system that compounds', 5), o('El próximo lanzamiento', 'The next launch', 2), o('Resultados rápidos', 'Quick wins', 0),
+  ] },
+
+  { group: 2, q: { es: 'En los últimos 12 meses, ¿cómo has invertido en consultoría, formación o equipo?', en: 'In the last 12 months, how have you invested in consulting, training or team?' }, a: [
+    o('Con frecuencia y aplicando lo aprendido', 'Often, and I applied it', 5), o('Alguna vez', 'Occasionally', 3), o('Casi nunca', 'Rarely', 0),
+  ] },
+  { group: 2, q: { es: 'Cuando aprendes algo nuevo…', en: 'When you learn something new…' }, a: [
+    o('Lo aplico en menos de 48 h', 'I apply it within 48 hours', 5), o('Lo hago más adelante', 'I get to it eventually', 2), o('Espero el momento perfecto', 'I wait for the perfect moment', 0),
+  ] },
+  { group: 2, q: { es: 'Si una experiencia anterior no funcionó…', en: 'When a previous experience did not work out…' }, a: [
+    o('Asumí mi parte (el orden, el brief, la falta de sistema)', 'I owned my part (the order, the brief, the lack of system)', 5), o('Fue un poco de ambos', 'A bit of both', 3), o('El problema fue el proveedor', 'The provider was the problem', 0),
+  ] },
+  { group: 2, q: { es: '¿Puedes mantener la paciencia en una construcción por fases de varios meses?', en: 'Can you stay patient through a multi-month phased build?' }, a: [
+    o('Sí, pienso a largo plazo', 'Yes, I think long term', 5), o('Probablemente', 'Probably', 3), o('Necesito resultados en semanas', 'I need results in weeks', 0),
+  ] },
+  { group: 2, q: { es: '¿Necesitas una garantía para comprometerte?', en: 'Do you need a guarantee to commit?' }, a: [
+    o('No, apuesto por mí', 'No, I bet on myself', 5), o('Ayudaría', 'It would help', 2), o('Sí', 'Yes', 0),
+  ] },
+  { group: 2, q: { es: 'Cuando el plan dice una cosa y tu instinto otra…', en: 'When the plan says one thing and your gut another…' }, a: [
+    o('Sigo los datos y el plan', 'I follow the data and the plan', 5), o('Mezclo ambos', 'I mix both', 3), o('Hago lo mío', 'I do my own thing', 1),
+  ] },
+  { group: 2, q: { es: '¿Puedes proteger tiempo cada semana y empezar este mes?', en: 'Can you protect weekly time and start this month?' }, a: [
+    o('Sí, mi agenda está bajo control', 'Yes, my calendar is under control', 5), o('En 1-3 meses', 'In 1-3 months', 3), o('Ahora mismo no', 'Not right now', 0),
+  ] },
 ];
 const QUIZ_GROUPS = [
-  ['01 / 03', 'Checks 1 to 6', 'Where you are', 'Your business today.', '--color-amber'],
-  ['02 / 03', 'Checks 7 to 12', 'What you want', 'Where you are headed.', '--color-aqua'],
-  ['03 / 03', 'Checks 13 to 20', "How you're wired", 'How you operate.', '--color-green'],
+  ['01 / 03', { es: 'Preguntas 1 a 7', en: 'Checks 1 to 7' }, { es: 'Dónde estás', en: 'Where you are' }, { es: 'Tu negocio hoy.', en: 'Your business today.' }, '--color-amber'],
+  ['02 / 03', { es: 'Preguntas 8 a 13', en: 'Checks 8 to 13' }, { es: 'Lo que quieres', en: 'What you want' }, { es: 'Hacia dónde vas.', en: 'Where you are headed.' }, '--color-aqua'],
+  ['03 / 03', { es: 'Preguntas 14 a 20', en: 'Checks 14 to 20' }, { es: 'Cómo funcionas', en: "How you're wired" }, { es: 'Cómo operas.', en: 'How you operate.' }, '--color-green'],
 ];
+
+/* Next-step links for each result. Leave a link empty and its button points
+   to Radha's Instagram instead. */
+const IG_URL = 'https://www.instagram.com/radhaplaton__/';
+const FIT_LINKS = {
+  session: '', // Reserva una sesión
+  diagnostic: '', // Diagnóstico del Fundador Atrapado
+  community: '', // Comunidad
+  foundersKit: '', // Founders Kit
+};
+
+const FIT_RESULTS = {
+  perfect: {
+    col: '--color-green',
+    title: { es: 'Miembro perfecto', en: 'Perfect member' },
+    text: { es: 'Encajas con el perfil de las marcas con las que mejor trabajo. Hablemos.', en: "You match the profile of the brands I work best with. Let's talk." },
+    buttons: [
+      { href: IG_URL, label: { es: 'Envía “LISTO” a Radha', en: 'Send “LISTO” to Radha' } },
+      { link: 'session', label: { es: 'O reserva una sesión', en: 'Or book a session' } },
+    ],
+  },
+  close: {
+    col: '--color-amber',
+    title: { es: 'Casi: te falta un paso', en: 'Almost: one step to go' },
+    text: { es: 'Tienes base y ganas. Antes de acompañarte te recomiendo ordenar un punto.', en: 'You have the base and the drive. One thing first.' },
+    buttons: [
+      { link: 'diagnostic', label: { es: 'Diagnóstico del Fundador Atrapado', en: 'The Trapped Founder Diagnostic' } },
+      { link: 'community', label: { es: 'Únete a la comunidad', en: 'Join the community' } },
+    ],
+  },
+  notyet: {
+    col: '--color-infra',
+    title: { es: 'Aún no es el momento', en: 'Not the right time yet' },
+    text: { es: 'Ahora mismo mi acompañamiento no es lo que más te sirve. Esto sí.', en: "Right now my program isn't the best fit. This is." },
+    buttons: [
+      { link: 'community', label: { es: 'Únete a la comunidad', en: 'Join the community' } },
+      { link: 'foundersKit', label: { es: 'Founders Kit', en: 'Founders Kit' } },
+    ],
+  },
+};
+
+/** Score out of 100 and which result applies. */
+function fitResult(answers) {
+  const pts = QUIZ.map((q, i) => q.a[answers[i]].p);
+  const score = pts.reduce((s, p) => s + p, 0);
+  const revIdx = answers[QUIZ.findIndex((q) => q.revenue)]; // 0 <5K · 1 5-10K · 2 10-20K · 3+ 20K+
+  const zerosB3 = QUIZ.filter((q, i) => q.group === 2 && pts[i] === 0).length;
+  let key;
+  if (score < 60 || revIdx <= 1) key = 'notyet';
+  else if (score >= 80 && revIdx >= 3 && zerosB3 < 2) key = 'perfect';
+  else key = 'close';
+  return { score, key };
+}
 
 function initQuiz() {
   const section = $('#filter');
@@ -1250,6 +1358,7 @@ function initQuiz() {
   const counter = $('p.meta.mt-3', card);
   const host = counter.nextElementSibling; // .mt-2.max-w-3xl
   const answers = [];
+  let view = 0; // question index, or 'result'
   segs.forEach((s) => (s.style.transition = `transform 500ms ${EASE}`));
 
   const header = host.firstElementChild; // group header block
@@ -1259,44 +1368,61 @@ function initQuiz() {
   host.appendChild(header);
   host.appendChild(qHost);
 
+  const setCounter = () => {
+    const n = answers.filter((x) => x !== undefined).length;
+    counter.textContent = t({ es: `${n} de ${QUIZ.length} respondidas`, en: `${n} of ${QUIZ.length} answered` });
+  };
+
   const setGroup = (g) => {
     const [n, checks, title, sub, col] = QUIZ_GROUPS[g];
     const metas = $$('.meta', header);
     metas[0].textContent = n;
     const chip = $('.chip', header);
-    chip.innerHTML = `<span class="dot" style="background:var(${col})"></span>${checks}`;
-    $('p.font-display', header).textContent = title;
-    $('p.text-muted', header).textContent = sub;
+    chip.innerHTML = `<span class="dot" style="background:var(${col})"></span>${t(checks)}`;
+    $('p.font-display', header).textContent = t(title);
+    $('p.text-muted', header).textContent = t(sub);
     if (iconCanvas) {
       const m = motifs.find((x) => x.canvas === iconCanvas);
       if (m) m.color = css(col);
     }
   };
 
+  const dotFor = (item, k) => {
+    const max = Math.max(...item.a.map((x) => x.p));
+    const p = item.a[k].p;
+    if (max === 0) return 'var(--color-soft)';
+    return p === max ? 'var(--color-green)' : p > 0 ? 'var(--color-amber)' : 'var(--color-infra)';
+  };
+
   const renderQuestion = (i) => {
+    view = i;
     const item = QUIZ[i];
-    if (QUIZ[i - 1]?.group !== item.group) setGroup(item.group);
+    setGroup(item.group);
+    setCounter();
     const wrap = document.createElement('div');
     wrap.className = 'border-b border-line py-6';
     wrap.style.opacity = '0';
     wrap.style.transform = 'translateY(10px)';
     wrap.style.transition = `opacity 450ms ${EASE}, transform 450ms ${EASE}`;
-    wrap.innerHTML = `<div class="flex items-baseline gap-3"><span class="meta inline-flex shrink-0 items-center gap-1.5"><span class="dot transition-colors duration-300" style="background:var(--color-line-strong)"></span>${String(i + 1).padStart(2, '0')}/20</span><h4 id="fitq-${i + 1}" class="font-display text-lg font-medium text-ink">${item.q}</h4></div><div role="group" aria-labelledby="fitq-${i + 1}" class="mt-4 grid gap-2.5">${item.a
+    wrap.innerHTML = `<div class="flex items-baseline gap-3"><span class="meta inline-flex shrink-0 items-center gap-1.5"><span class="dot transition-colors duration-300" style="background:var(--color-line-strong)"></span>${String(i + 1).padStart(2, '0')}/${QUIZ.length}</span><h4 id="fitq-${i + 1}" class="font-display text-lg font-medium text-ink">${t(item.q)}</h4></div><div role="group" aria-labelledby="fitq-${i + 1}" class="mt-4 grid gap-2.5">${item.a
       .map(
-        (a, k) => `<button type="button" data-k="${k}" aria-pressed="false" class="group flex w-full items-start gap-3.5 rounded-lg border px-4 py-3.5 text-left text-sm leading-relaxed transition-[border-color,background,opacity] duration-200 border-line-strong text-muted hover:border-ink hover:text-ink"><span class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-200 border-line-strong group-hover:border-ink" aria-hidden="true"></span><span><strong class="font-semibold text-ink">${a}</strong></span></button>`
+        (a, k) => `<button type="button" data-k="${k}" aria-pressed="false" class="group flex w-full items-start gap-3.5 rounded-lg border px-4 py-3.5 text-left text-sm leading-relaxed transition-[border-color,background,opacity] duration-200 border-line-strong text-muted hover:border-ink hover:text-ink"><span class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-200 border-line-strong group-hover:border-ink" aria-hidden="true"></span><span><strong class="font-semibold text-ink">${t(a)}</strong></span></button>`
       )
-      .join('')}</div>`;
+      .join('')}</div>${i > 0 ? `<button type="button" class="meta mt-5 transition-colors hover:text-ink" data-back>← ${t({ es: 'Anterior', en: 'Back' })}</button>` : ''}`;
     qHost.innerHTML = '';
     qHost.appendChild(wrap);
     requestAnimationFrame(() => {
       wrap.style.opacity = '1';
       wrap.style.transform = 'none';
     });
-    $$('button', wrap).forEach((b) =>
+    let locked = false;
+    $$('button[data-k]', wrap).forEach((b) =>
       b.addEventListener('click', () => {
+        if (locked) return;
+        locked = true;
         const k = +b.dataset.k;
         answers[i] = k;
-        $$('button', wrap).forEach((o) => {
+        $$('button[data-k]', wrap).forEach((o) => {
           const on = o === b;
           o.setAttribute('aria-pressed', String(on));
           o.style.borderColor = on ? 'var(--color-ink)' : '';
@@ -1306,31 +1432,39 @@ function initQuiz() {
           o.firstElementChild.style.background = on ? 'var(--color-ink)' : '';
           o.firstElementChild.style.color = on ? 'var(--color-paper)' : '';
         });
-        $('.dot', wrap).style.background = k === 0 ? 'var(--color-green)' : k === 1 ? 'var(--color-amber)' : 'var(--color-infra)';
-        segs[i].style.transform = 'scaleX(1)';
-        counter.textContent = `${answers.filter((x) => x !== undefined).length} of 20 answered`;
+        $('.dot', wrap).style.background = dotFor(item, k);
+        segs[i] && (segs[i].style.transform = 'scaleX(1)');
+        setCounter();
         setTimeout(() => (i < QUIZ.length - 1 ? renderQuestion(i + 1) : renderResult()), 450);
       })
     );
+    $('[data-back]', wrap)?.addEventListener('click', () => {
+      answers[i - 1] = undefined;
+      segs[i - 1] && (segs[i - 1].style.transform = 'scaleX(0)');
+      renderQuestion(i - 1);
+    });
   };
 
   const renderResult = () => {
-    const score = answers.reduce((s, k) => s + (2 - k), 0); // 0..40
-    const pct = Math.round((score / 40) * 100);
-    const [title, text, col] =
-      pct >= 80
-        ? ['Perfect member', "You match the profile of our best members. Let's talk.", '--color-green']
-        : pct >= 55
-          ? ['Close', 'You share most of the profile. Read the blueprint below and see where the gaps are.', '--color-amber']
-          : ['Not yet', "That's worth knowing before you join. Come back when the timing is right.", '--color-infra'];
-    qHost.innerHTML = `<div class="py-8"><span class="chip chip-mono"><span class="dot" style="background:var(${col})"></span>Your result · ${pct}/100</span><p class="mt-5 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">${title}</p><p class="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">${text}</p><div class="mt-7 flex flex-wrap gap-3"><a href="https://www.instagram.com/radhaplaton__/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Envía “LISTO” a Radha</a><button type="button" class="btn btn-ghost" data-restart>Start again</button></div></div>`;
+    view = 'result';
+    setCounter();
+    const { score, key } = fitResult(answers);
+    const R = FIT_RESULTS[key];
+    const btns = R.buttons
+      .map((b, n) => {
+        const href = b.href || FIT_LINKS[b.link] || IG_URL;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="btn ${n === 0 ? 'btn-primary' : 'btn-ghost'}">${t(b.label)}</a>`;
+      })
+      .join('');
+    qHost.innerHTML = `<div class="py-8" data-fit-result="${key}"><span class="chip chip-mono"><span class="dot" style="background:var(${R.col})"></span>${t({ es: 'Tu resultado', en: 'Your result' })} · ${score}/100</span><p class="mt-5 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">${t(R.title)}</p><p class="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">${t(R.text)}</p><div class="mt-7 flex flex-wrap gap-3">${btns}</div><button type="button" class="meta mt-6 transition-colors hover:text-ink" data-restart>↺ ${t({ es: 'Empezar de nuevo', en: 'Start again' })}</button></div>`;
     $('[data-restart]', qHost).addEventListener('click', () => {
       answers.length = 0;
       segs.forEach((s) => (s.style.transform = 'scaleX(0)'));
-      counter.textContent = '0 of 20 answered';
       renderQuestion(0);
     });
   };
+
+  onLang(() => (view === 'result' ? renderResult() : renderQuestion(view)));
 
   // reveal the card itself
   const wrapper = card.parentElement;
@@ -1664,6 +1798,7 @@ function initSphere() {
 }
 
 function boot() {
+  initLang();
   initScroll();
   initHeader();
   // Section scripts mark what they control before the generic reveals run

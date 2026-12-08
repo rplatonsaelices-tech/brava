@@ -1312,7 +1312,7 @@ const FIT_RESULTS = {
     title: { es: 'Miembro perfecto', en: 'Perfect member' },
     text: { es: 'Encajas con el perfil de las marcas con las que mejor trabajo. Hablemos.', en: "You match the profile of the brands I work best with. Let's talk." },
     buttons: [
-      { href: IG_URL, label: { es: 'Envía “LISTO” a Radha', en: 'Send “LISTO” to Radha' } },
+      { href: IG_URL, label: { es: 'Envía “LISTO” a Radha', en: 'Send “READY” to Radha' } },
       { link: 'session', label: { es: 'O reserva una sesión', en: 'Or book a session' } },
     ],
   },

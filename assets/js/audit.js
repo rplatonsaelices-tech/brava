@@ -8,6 +8,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg';
 const IG = 'https://www.instagram.com/radhaplaton__/';
+const COMMUNITY = 'https://chat.whatsapp.com/FYICfcjSspO5WEZ72h4tWJ';
 
 let lenis = null;
 
@@ -300,6 +301,7 @@ const UI = {
     es: 'Aún no es el momento de trabajar juntas en 1:1, y decírtelo a tiempo también es mi trabajo. Tu informe te dice por dónde empezar: ordena primero los tres frenos y vuelve a hacer la auditoría en unos meses.',
     en: 'It’s not yet the moment to work together 1:1, and telling you in time is also part of my job. Your report shows where to start: sort out your three gaps first and take the audit again in a few months.',
   },
+  community: { es: 'Únete a la comunidad gratuita', en: 'Join the free community' },
   restart: { es: 'Empezar de nuevo', en: 'Start again' },
   quote: { es: ['«', '»'], en: ['“', '”'] },
 };
@@ -458,7 +460,7 @@ function initAudit() {
       ${
         early
           ? `<div class="wash mt-10 px-5 py-5 sm:px-6" data-early><p class="meta">${t(UI.next)}</p><p class="mt-2 leading-relaxed text-muted">${t(UI.early)}</p>
-      <div class="mt-5 flex flex-wrap gap-3"><button type="button" class="btn btn-ghost" data-restart>${t(UI.restart)}</button></div></div>`
+      <div class="mt-5 flex flex-wrap gap-3"><a href="${COMMUNITY}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-community>${t(UI.community)}<span aria-hidden="true">→</span></a><button type="button" class="btn btn-ghost" data-restart>${t(UI.restart)}</button></div></div>`
           : `<div class="wash mt-10 px-5 py-5 sm:px-6"><p class="meta">${t(UI.next)}</p><p class="mt-2 leading-relaxed text-muted">${t(UI.nextText)}</p>
       <div class="mt-5 flex flex-wrap gap-3"><a href="${IG}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${t(UI.cta)}<span aria-hidden="true">→</span></a><button type="button" class="btn btn-ghost" data-restart>${t(UI.restart)}</button></div></div>`
       }`,

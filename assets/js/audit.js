@@ -1,4 +1,6 @@
-/* BRAVA Brand Audit: landing reveals, example gauge, dot logo and the 34-question audit flow. */
+/* BRAVA Audit: landing reveals, example gauge, dot logo and the 28-question audit flow (ES/EN). */
+
+import { initLang, onLang, t } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -113,10 +115,10 @@ function initExample() {
   const svg = $('[data-gauge="example"]');
   if (!svg) return;
   const Q = [
-    [3, 3, 2, 3, 2, 0],
-    [3, 2, 3, 0, 2, 2],
-    [3, 3, 2, 3, 2, 2],
-    [3, 2, 2, 3, 2, 2],
+    [3, 3, 2, 2, 2, 2], // Claridad 20/25 (example card)
+    [3, 2, 2, 2, 2, 1], // Control 17/25
+    [3, 3, 2, 2, 2, 1], // Sistemas 18/25
+    [3, 3, 3, 3, 2, 2], // Impacto 22/25
   ];
   const run = () => {
     drawGauge(svg, Q);
@@ -177,60 +179,133 @@ function initDotLogo() {
 
 /* ------------------------------------------------------------ the audit */
 const PILLARS = [
-  { key: 'Fascinate', col: '--color-amber', sub: 'Attention and positioning: do the right people notice you and remember you?' },
-  { key: 'Educate', col: '--color-yellow', sub: 'Authority and nurture: does your content build trust before the sale?' },
-  { key: 'Invite', col: '--color-green', sub: 'Offer and conversion: is it easy and obvious to buy from you?' },
-  { key: 'Transform', col: '--color-violet', sub: 'Results and proof: do your clients become your best marketing?' },
+  { key: { es: "Claridad", en: "Clarity" }, col: '--color-amber', sub: { es: "Mensaje y oferta: ¿las personas adecuadas entienden en segundos qué haces y por qué elegirte?", en: "Message and offer: do the right people understand in seconds what you do and why to choose you?" } },
+  { key: { es: "Control", en: "Control" }, col: '--color-yellow', sub: { es: "Decisiones y equipo: ¿tu negocio funciona sin que todo pase por ti?", en: "Decisions and team: does your business run without everything going through you?" } },
+  { key: { es: "Sistemas", en: "Systems" }, col: '--color-green', sub: { es: "Procesos y cifras: ¿es fácil, repetible y medible vender y entregar?", en: "Processes and numbers: is selling and delivering easy, repeatable and measurable?" } },
+  { key: { es: "Impacto", en: "Impact" }, col: '--color-violet', sub: { es: "Marca y prueba: ¿te encuentran, te creen y te eligen sin que tengas que ir a buscarlos?", en: "Brand and proof: do people find you, believe you and choose you without you chasing them?" } },
 ];
 
-/* [pillar, question, [best → worst answers], what to fix first] */
+/* About you: unscored. Question 3 (revenue) decides the next step. */
+const PROFILE = [
+  { q: { es: "¿En qué sector está tu negocio?", en: "Which sector is your business in?" },
+    opts: [{ es: "Inmobiliario", en: "Real estate" }, { es: "Salud y bienestar", en: "Health and wellness" }, { es: "Ecommerce", en: "Ecommerce" }, { es: "Marca personal e infoproductos", en: "Personal brand and info products" }, { es: "Construcción, arquitectura y reformas", en: "Construction, architecture and renovation" }, { es: "Perfil creativo (foto, vídeo, consultoría, growth)", en: "Creative profile (photo, video, consulting, growth)" }, { es: "Otro", en: "Other" }] },
+  { q: { es: "¿Cuánto tiempo llevas intentando escalar tu negocio?", en: "How long have you been trying to scale your business?" },
+    opts: [{ es: "1 a 2 años", en: "1 to 2 years" }, { es: "3 a 5 años", en: "3 to 5 years" }, { es: "6 a 10 años", en: "6 to 10 years" }, { es: "Más de 10 años", en: "More than 10 years" }] },
+  { q: { es: "¿Cuál es tu facturación media mensual recurrente?", en: "What is your average recurring monthly revenue?" },
+    opts: [{ es: "Menos de 5.000€", en: "Under 5.000€" }, { es: "5.000€ a 10.000€", en: "5.000€ to 10.000€" }, { es: "10.000€ a 20.000€", en: "10.000€ to 20.000€" }, { es: "20.000€ a 50.000€", en: "20.000€ to 50.000€" }, { es: "Más de 50.000€", en: "Over 50.000€" }] },
+  { q: { es: "¿Cuántas personas hay en tu equipo, sin contarte a ti?", en: "How many people are on your team, not counting you?" },
+    opts: [{ es: "Trabajo en solitario", en: "I work solo" }, { es: "1 persona", en: "1 person" }, { es: "2 a 10 personas", en: "2 to 10 people" }, { es: "Más de 10 personas", en: "More than 10 people" }] },
+];
+
+/* Scored: pillar, question, options best → worst (3/2/1/0 points), gap headline. */
 const QUESTIONS = [
-  [0, 'How many followers do you have on your main platform?', ['50.000+', '10.000 to 50.000', '2.000 to 10.000', 'Under 2.000'], 'Grow your audience on one main platform before spreading to others.'],
-  [0, 'What was your average reach per post last month, as a share of followers?', ['Over 30%', '15% to 30%', '5% to 15%', "Under 5%, or I don't know"], 'Raise reach per post: stronger hooks and formats built for sharing.'],
-  [0, 'Could a stranger say in one sentence what you are known for?', ['Yes, my positioning is unmistakable', 'Mostly', 'It depends who you ask', 'No'], 'Sharpen your positioning into one sentence your market repeats.'],
-  [0, 'How many posts did you publish last month?', ['20+', '12 to 20', '4 to 11', 'Fewer than 4'], 'Commit to a publishing rhythm you can hold for 90 days.'],
-  [0, 'Do you have a recognisable visual identity (logo, palette, type)?', ['Yes, used consistently everywhere', 'Yes, but used inconsistently', 'Partly', 'No'], 'Build one visual identity and apply it to every touchpoint.'],
-  [0, 'Do you have a point of view your market associates with you?', ['Yes, people quote it back to me', 'I have one but rarely say it', "I'm still finding it", 'No'], 'Define the point of view only you can defend, and repeat it.'],
-  [0, 'How many new followers did you gain last month?', ['1.000+', '300 to 1.000', '50 to 300', 'Under 50'], 'Add a weekly piece of content designed purely for discovery.'],
-  [0, 'Do you publish short-form video?', ['Weekly or more, with a clear format', 'Occasionally', 'Rarely', 'Never'], 'Start a recurring short-form video format with a recognisable shape.'],
-  [0, 'How many inbound DMs from potential clients do you get per week?', ['20+', '5 to 20', '1 to 4', 'None'], 'Give people a reason to DM you: a keyword, a resource, a question.'],
-
-  [1, 'Do you have a named signature method or framework?', ['Yes, named and taught in my content', 'Yes, but I rarely talk about it', 'It exists in my head', 'No'], 'Name your method and make it the backbone of your content.'],
-  [1, 'How big is your email list?', ['10.000+', '2.000 to 10.000', '500 to 2.000', 'Under 500, or no list'], 'Start moving followers you rent onto a list you own.'],
-  [1, 'How often do you email your list?', ['Weekly or more', 'Every two weeks', 'Monthly', 'Rarely or never'], 'Email your list every week: it is where trust compounds.'],
-  [1, 'Do you publish long-form content (YouTube, podcast, blog)?', ['Weekly', 'Monthly', 'Occasionally', 'No'], 'Add one long-form channel where buyers can binge your thinking.'],
-  [1, 'Do you have a lead magnet?', ['Yes, and it converts well', 'Yes, but it under-performs', 'Yes, but it is outdated', 'No'], 'Build a lead magnet that solves one painful problem fast.'],
-  [1, 'Does your content walk people through your method in order?', ['Yes, there is a clear nurture path', 'Partly', 'Not really', 'No'], 'Map your content into a sequence that takes a stranger to a buyer.'],
-  [1, 'Do you appear on other people’s platforms (press, podcasts, collabs)?', ['Monthly', 'A few times a year', 'Once or twice ever', 'Never'], 'Borrow audiences: pitch one podcast or collab every month.'],
-  [1, 'How much of your content answers your buyers’ real objections?', ['Most of it', 'Some of it', 'A little', 'None'], 'Turn every sales objection you hear into a piece of content.'],
-
-  [2, 'Is your main offer clearly packaged and priced?', ['Yes, one clear flagship offer', 'Yes, but I have too many offers', 'It changes per client', 'No'], 'Package one flagship offer with a clear promise and price.'],
-  [2, 'What is the price of your main offer?', ['5.000€+', '2.000€ to 5.000€', '500€ to 2.000€', 'Under 500€'], 'Raise the value (and price) of your flagship offer.'],
-  [2, 'How many new clients did you enrol last month?', ['10+', '4 to 9', '1 to 3', 'None'], 'Create a weekly rhythm of invitations to buy.'],
-  [2, 'How do most clients buy from you?', ['They arrive pre-sold and ask to join', 'A short call, mostly closed', 'Long calls and chasing', 'It is inconsistent'], 'Let content do the selling so calls become a formality.'],
-  [2, 'Do you make a clear invitation to buy in your content every week?', ['Yes, every week', 'Every few weeks', 'Only when launching', 'Almost never'], 'Add a clear, low-pressure invitation to your weekly content.'],
-  [2, 'What share of sales conversations turn into clients?', ['40%+', '25% to 40%', '10% to 25%', "Under 10%, or I don't know"], 'Qualify better before conversations and track your close rate.'],
-  [2, 'What is your average monthly revenue?', ['50.000€+', '15.000€ to 50.000€', '5.000€ to 15.000€', 'Under 5.000€'], 'Fix the offer and the invitation before you push for more reach.'],
-  [2, 'Is there an automated path from content to sale (DM automation, funnel)?', ['Yes, and it sells on its own', 'Yes, but it leaks', 'Partly manual', 'No'], 'Build one automated path from a post to a purchase.'],
-  [2, 'How predictable is your monthly revenue?', ['Very: I know next month already', 'Fairly predictable', 'It swings a lot', 'Feast or famine'], 'Add recurring revenue or an evergreen funnel to smooth the swings.'],
-
-  [3, 'How many documented case studies do you have?', ['10+', '4 to 9', '1 to 3', 'None'], 'Document three case studies with numbers, before and after.'],
-  [3, 'How many video testimonials do you have?', ['5+', '2 to 4', '1', 'None'], 'Record two video testimonials this month.'],
-  [3, 'What share of clients get the result you promise?', ['80%+', '50% to 80%', 'Under 50%', "I don't track it"], 'Track client results: your delivery is your best marketing.'],
-  [3, 'What share of new clients come from referrals?', ['30%+', '10% to 30%', 'Under 10%', 'None'], 'Design a referral moment into your client journey.'],
-  [3, 'Do clients renew, upgrade or buy again?', ['Most do', 'Some do', 'Rarely', 'There is nothing to buy next'], 'Create the next step for clients who finish your main offer.'],
-  [3, 'Is there a community your clients stay part of?', ['Yes, active and branded', 'Yes, but quiet', 'An informal group chat', 'No'], 'Give clients a place to belong after they buy.'],
-  [3, 'Do you share client wins publicly every week?', ['Yes, every week', 'Every month or so', 'Rarely', 'Never'], 'Share one client win every week.'],
-  [3, 'How does a new client’s onboarding feel?', ['Designed and branded, with a quick win', 'Structured but plain', 'Improvised', 'There is no onboarding'], 'Design an onboarding that delivers a quick win in week one.'],
+  { p: 0, q: { es: "¿Podría un desconocido decir en una frase a qué te dedicas y para quién?", en: "Could a stranger say in one sentence what you do and who it’s for?" },
+    opts: [{ es: "Sí, mi posicionamiento es inconfundible", en: "Yes, my positioning is unmistakable" }, { es: "Más o menos", en: "Mostly" }, { es: "Depende de a quién le preguntes", en: "It depends who you ask" }, { es: "No", en: "No" }],
+    fix: { es: "Escribe en una frase a quién ayudas y qué cambia para esa persona.", en: "Write one sentence that says who you help and what changes for them." } },
+  { p: 0, q: { es: "¿Tu oferta principal está claramente definida, empaquetada y con precio?", en: "Is your main offer clearly defined, packaged and priced?" },
+    opts: [{ es: "Sí, tengo una oferta principal clara", en: "Yes, one clear flagship offer" }, { es: "Sí, pero tengo demasiadas ofertas", en: "Yes, but I have too many offers" }, { es: "Cambia según el cliente", en: "It changes per client" }, { es: "No", en: "No" }],
+    fix: { es: "Cierra una oferta principal con alcance y precio claros.", en: "Lock in one flagship offer with a clear scope and price." } },
+  { p: 0, q: { es: "¿Tienes un punto de vista que tu mercado asocia contigo?", en: "Do you have a point of view your market associates with you?" },
+    opts: [{ es: "Sí, me lo repiten", en: "Yes, people quote it back to me" }, { es: "Lo tengo, pero casi nunca lo digo", en: "I have one but rarely say it" }, { es: "Lo estoy encontrando", en: "I’m still finding it" }, { es: "No", en: "No" }],
+    fix: { es: "Pon por escrito el punto de vista que te diferencia y empieza a decirlo en voz alta.", en: "Write down the point of view that sets you apart and start saying it out loud." } },
+  { p: 0, q: { es: "¿Tienes una identidad visual reconocible (logo, paleta, tipografía)?", en: "Do you have a recognisable visual identity (logo, palette, type)?" },
+    opts: [{ es: "Sí, y la uso con coherencia en todas partes", en: "Yes, used consistently everywhere" }, { es: "Sí, pero la uso de forma inconsistente", en: "Yes, but used inconsistently" }, { es: "En parte", en: "Partly" }, { es: "No", en: "No" }],
+    fix: { es: "Define una identidad visual y úsala igual en todas partes.", en: "Define a visual identity and use it the same way everywhere." } },
+  { p: 0, q: { es: "Cuando alguien compara tu web y tus redes con lo que de verdad entregas, ¿qué ve?", en: "When someone compares your website and social profiles with what you actually deliver, what do they see?" },
+    opts: [{ es: "Lo mismo: mi marca está a la altura de mi trabajo", en: "The same thing: my brand matches the level of my work" }, { es: "Se parece, pero se queda corta", en: "Close, but it falls short" }, { es: "Mucho menos de lo que entrego", en: "A lot less than what I deliver" }, { es: "No tengo web ni redes trabajadas", en: "I don’t have a website or social profiles I’ve worked on" }],
+    fix: { es: "Haz que tu marca se vea tan buena como lo que entregas.", en: "Make your brand look as good as the work you deliver." } },
+  { p: 0, q: { es: "¿Sabrías explicar por qué te eligen a ti y no a otro, sin hablar de precio?", en: "Can you explain why people choose you over someone else, without mentioning price?" },
+    opts: [{ es: "Sí, y mis clientes me lo confirman", en: "Yes, and my clients confirm it" }, { es: "Creo que sí, pero no lo he comprobado", en: "I think so, but I haven’t checked" }, { es: "No lo tengo claro", en: "I’m not sure" }, { es: "Suelo competir por precio", en: "I usually end up competing on price" }],
+    fix: { es: "Ten clara la razón por la que te eligen a ti y no a otro, más allá del precio.", en: "Pin down why people choose you over someone else, beyond price." } },
+  { p: 1, q: { es: "¿Cuántas decisiones del día a día esperan tu visto bueno?", en: "How many day-to-day decisions wait for your approval?" },
+    opts: [{ es: "Casi ninguna: mi equipo decide con criterios claros", en: "Almost none: my team decides using clear criteria" }, { es: "Algunas importantes", en: "A few important ones" }, { es: "Muchas", en: "Many" }, { es: "Casi todas pasan por mí", en: "Almost all of them go through me" }],
+    fix: { es: "Saca del camino las decisiones repetitivas con criterios que tu equipo pueda aplicar.", en: "Take the repeat decisions off your desk with criteria your team can apply." } },
+  { p: 1, q: { es: "¿Qué ocurre si te ausentas una semana?", en: "What happens if you step away for a week?" },
+    opts: [{ es: "El negocio sigue con normalidad", en: "The business carries on as normal" }, { es: "Sigue, pero se acumulan decisiones", en: "It carries on, but decisions pile up" }, { es: "Se frena casi todo", en: "Almost everything slows down" }, { es: "No puedo permitírmelo", en: "I can’t afford to" }],
+    fix: { es: "Prepara el negocio para que funcione una semana sin ti.", en: "Set the business up to run for a week without you." } },
+  { p: 1, q: { es: "¿Tu equipo sabe quién decide qué?", en: "Does your team know who decides what?" },
+    opts: [{ es: "Sí, está por escrito", en: "Yes, it’s written down" }, { es: "Sí, de palabra", en: "Yes, verbally" }, { es: "En parte", en: "Partly" }, { es: "No", en: "No" }],
+    fix: { es: "Deja por escrito quién decide qué.", en: "Put in writing who decides what." } },
+  { p: 1, q: { es: "¿Cuántas horas a la semana dedicas a apagar fuegos en lugar de hacer crecer el negocio?", en: "How many hours a week do you spend firefighting instead of growing the business?" },
+    opts: [{ es: "Menos de 3", en: "Under 3" }, { es: "De 3 a 8", en: "3 to 8" }, { es: "De 9 a 15", en: "9 to 15" }, { es: "Más de 15", en: "Over 15" }],
+    fix: { es: "Reduce las horas que dedicas a apagar fuegos y devuélveselas al crecimiento.", en: "Cut the hours you spend firefighting and give them back to growth." } },
+  { p: 1, q: { es: "¿Tienes un ritmo fijo de seguimiento con tu equipo?", en: "Do you have a fixed review rhythm with your team?" },
+    opts: [{ es: "Sí, reunión semanal con objetivos", en: "Yes, a weekly meeting with goals" }, { es: "Sí, pero sin objetivos claros", en: "Yes, but without clear goals" }, { es: "Solo cuando surge algo", en: "Only when something comes up" }, { es: "No", en: "No" }],
+    fix: { es: "Instala un ritmo fijo de seguimiento con tu equipo, con objetivos claros.", en: "Install a fixed review rhythm with your team, with clear goals." } },
+  { p: 1, q: { es: "Cuando delegas, ¿el resultado cumple tu estándar sin que tengas que rehacerlo?", en: "When you delegate, does the result meet your standard without you redoing it?" },
+    opts: [{ es: "Casi siempre", en: "Almost always" }, { es: "A veces", en: "Sometimes" }, { es: "Rara vez", en: "Rarely" }, { es: "Por eso casi no delego", en: "That’s why I rarely delegate" }],
+    fix: { es: "Deja tu estándar por escrito para delegar sin perder calidad.", en: "Write your standard down so you can delegate without losing quality." } },
+  { p: 2, q: { es: "¿Tienes documentados tus procesos clave (venta, entrega, atención al cliente)?", en: "Are your key processes documented (sales, delivery, customer care)?" },
+    opts: [{ es: "Sí, y mi equipo los usa", en: "Yes, and my team uses them" }, { es: "Algunos", en: "Some of them" }, { es: "Están en mi cabeza", en: "They live in my head" }, { es: "No", en: "No" }],
+    fix: { es: "Documenta tus procesos clave para que no vivan solo en tu cabeza.", en: "Document your key processes so they don’t live only in your head." } },
+  { p: 2, q: { es: "¿Cómo compran la mayoría de tus clientes?", en: "How do most clients buy from you?" },
+    opts: [{ es: "Llegan con la decisión casi tomada y piden empezar", en: "They arrive pre-sold and ask to start" }, { es: "Una conversación corta, casi siempre cerrada", en: "One short conversation, mostly closed" }, { es: "Reuniones largas y mucho seguimiento", en: "Long meetings and lots of chasing" }, { es: "De forma irregular", en: "It’s inconsistent" }],
+    fix: { es: "Haz más fácil comprarte: que lleguen con la decisión casi tomada.", en: "Make it easier to buy from you: let people arrive with the decision almost made." } },
+  { p: 2, q: { es: "¿Qué parte de tus conversaciones o presupuestos de venta acaba en cliente?", en: "What share of your sales conversations or quotes turn into clients?" },
+    opts: [{ es: "Más del 40%", en: "Over 40%" }, { es: "Del 25% al 40%", en: "25% to 40%" }, { es: "Del 10% al 25%", en: "10% to 25%" }, { es: "Menos del 10%, o no lo sé", en: "Under 10%, or I don’t know" }],
+    fix: { es: "Mide cuántas conversaciones de venta se convierten y mejora el punto donde se caen.", en: "Measure how many sales conversations convert and fix the point where they drop." } },
+  { p: 2, q: { es: "¿Tienes un seguimiento comercial donde se ve cada oportunidad (CRM u hoja de cálculo)?", en: "Do you have a sales tracker where every opportunity is visible (CRM or spreadsheet)?" },
+    opts: [{ es: "Sí, al día y lo usa el equipo", en: "Yes, up to date and used by the team" }, { es: "Sí, pero no se actualiza", en: "Yes, but it isn’t kept up to date" }, { es: "Lo llevo de memoria o en chats", en: "I keep it in my head or in chats" }, { es: "No", en: "No" }],
+    fix: { es: "Monta un seguimiento comercial donde se vea cada oportunidad.", en: "Set up a sales tracker where every opportunity is visible." } },
+  { p: 2, q: { es: "¿Cuánto te fías de las cifras de tu negocio (ingresos, márgenes, conversión)?", en: "How much do you trust your business numbers (revenue, margins, conversion)?" },
+    opts: [{ es: "Totalmente: los datos y la facturación cuadran", en: "Fully: the data and the invoices match" }, { es: "Bastante, aunque hay huecos", en: "Mostly, with some gaps" }, { es: "Poco", en: "Not much" }, { es: "Voy a ojo", en: "I go by feel" }],
+    fix: { es: "Haz que tu panel de cifras y tu facturación cuenten lo mismo.", en: "Make your numbers dashboard and your invoicing tell the same story." } },
+  { p: 2, q: { es: "¿Cómo de predecible es tu facturación mensual?", en: "How predictable is your monthly revenue?" },
+    opts: [{ es: "Mucho: ya sé lo que facturaré el mes que viene", en: "Very: I already know next month" }, { es: "Bastante", en: "Fairly predictable" }, { es: "Oscila mucho", en: "It swings a lot" }, { es: "Un mes de todo y otro de nada", en: "Feast or famine" }],
+    fix: { es: "Construye una facturación más predecible, con ingresos recurrentes o una previsión fiable.", en: "Build more predictable revenue, with recurring income or a reliable forecast." } },
+  { p: 3, q: { es: "¿Qué parte de tus clientes nuevos llega de personas que no te conocían antes?", en: "What share of your new clients come from people who didn’t know you before?" },
+    opts: [{ es: "Más de la mitad", en: "More than half" }, { es: "Entre un tercio y la mitad", en: "A third to a half" }, { es: "Menos de un tercio", en: "Less than a third" }, { es: "Casi todos llegan por boca a boca o recomendación", en: "Almost all come by word of mouth or referral" }],
+    fix: { es: "Empieza a atraer a quien no te conocía, no solo a quien ya te recomienda.", en: "Start attracting people who didn’t know you, not only those who already recommend you." } },
+  { p: 3, q: { es: "¿Cuántas personas interesadas te contactan por semana sin que las hayas buscado tú (mensajes, llamadas, formularios)?", en: "How many interested people contact you each week without you reaching out first (messages, calls, forms)?" },
+    opts: [{ es: "Más de 20", en: "20+" }, { es: "De 5 a 20", en: "5 to 20" }, { es: "De 1 a 4", en: "1 to 4" }, { es: "Ninguna", en: "None" }],
+    fix: { es: "Crea un camino para que te escriban sin que tengas que ir a buscarlos.", en: "Create a path that makes people reach out without you having to chase them." } },
+  { p: 3, q: { es: "¿Publicas contenido de forma constante (redes, vídeo, boletín, blog o pódcast)?", en: "Do you publish content consistently (social, video, newsletter, blog or podcast)?" },
+    opts: [{ es: "Cada semana, con un formato claro", en: "Every week, with a clear format" }, { es: "Varias veces al mes", en: "A few times a month" }, { es: "De forma irregular", en: "Irregularly" }, { es: "Casi nunca", en: "Almost never" }],
+    fix: { es: "Elige un canal y publica con constancia, para que te vean antes de necesitarte.", en: "Pick one channel and publish consistently, so people see you before they need you." } },
+  { p: 3, q: { es: "¿Cuántos casos reales puedes enseñar (en vídeo o por escrito, con permiso del cliente)?", en: "How many real client cases can you show (video or written, with the client’s permission)?" },
+    opts: [{ es: "5 o más", en: "5 or more" }, { es: "De 3 a 4", en: "3 to 4" }, { es: "De 1 a 2", en: "1 to 2" }, { es: "Ninguno", en: "None" }],
+    fix: { es: "Documenta tus casos y pide permiso para enseñarlos.", en: "Document your cases and ask permission to show them." } },
+  { p: 3, q: { es: "¿Apareces en plataformas de otros (prensa, pódcast, eventos, colaboraciones)?", en: "Do you appear on other people’s platforms (press, podcasts, events, collaborations)?" },
+    opts: [{ es: "Cada mes", en: "Monthly" }, { es: "Varias veces al año", en: "A few times a year" }, { es: "Una o dos veces en total", en: "Once or twice ever" }, { es: "Nunca", en: "Never" }],
+    fix: { es: "Sal a escena en plataformas de otros: pódcast, prensa, eventos o colaboraciones.", en: "Step onto other people’s stages: podcasts, press, events or collaborations." } },
+  { p: 3, q: { es: "¿Tienes una base propia a la que puedes escribir directamente (lista de email, clientes anteriores, comunidad)?", en: "Do you have an audience of your own that you can reach directly (email list, past clients, community)?" },
+    opts: [{ es: "Sí, activa, y me comunico con ella cada mes", en: "Yes, active, and I write to it every month" }, { es: "Existe, pero casi no la uso", en: "It exists, but I barely use it" }, { es: "Está dispersa entre móviles, chats y hojas", en: "It’s scattered across phones, chats and spreadsheets" }, { es: "No tengo", en: "I don’t have one" }],
+    fix: { es: "Pasa de contactos alquilados a una base propia: lista de email, clientes y comunidad.", en: "Move from rented contacts to an audience you own: email list, clients and community." } },
 ];
 
-const PHASES = [
-  { min: 80, name: 'Iconic', phase: 'Compounding phase', text: 'Your brand is working for you. The job now is to protect it and let it compound.' },
-  { min: 60, name: 'Leveraged', phase: 'Spinning phase', text: 'The flywheel is turning. Close the gaps below and it starts to compound.' },
-  { min: 40, name: 'Building', phase: 'Loaded phase', text: 'The pieces are there, but they are not connected yet. Fix the gaps below first.' },
-  { min: 0, name: 'Foundational', phase: 'Launch phase', text: 'You are at the start. Good: the right foundations now save you years later.' },
+const LEVEL_BANDS = [
+  { min: 85, name: { es: 'Referente', en: 'Reference' }, phase: { es: 'Fase 04 · Referente', en: 'Phase 04 · Reference' }, text: { es: 'Tu negocio se sostiene y tu marca se elige sola. Lo que queda es protegerlo y afinarlo.', en: 'Your business holds up and your brand gets chosen on its own. What’s left is to protect and refine it.' } },
+  { min: 65, name: { es: 'Con palanca', en: 'Leveraged' }, phase: { es: 'Fase 03 · Impacto', en: 'Phase 03 · Impact' }, text: { es: 'Tu negocio y tu marca ya empujan en la misma dirección. El siguiente nivel es que se sostengan sin ti.', en: 'Your business and your brand already pull in the same direction. The next level is that they hold without you.' } },
+  { min: 40, name: { es: 'En marcha', en: 'Moving' }, phase: { es: 'Fase 02 · Sistemas', en: 'Phase 02 · Systems' }, text: { es: 'Ya hay piezas funcionando. Ahora toca que sigan funcionando sin depender de ti.', en: 'Pieces are already working. Now they need to keep working without depending on you.' } },
+  { min: 0, name: { es: 'Cimientos', en: 'Foundations' }, phase: { es: 'Fase 01 · Claridad', en: 'Phase 01 · Clarity' }, text: { es: 'Estás al principio del orden. Es buena noticia: lo que coloques bien ahora te ahorra años después.', en: 'You are at the start of the order. Good news: the right foundations now save you years later.' } },
 ];
 
+const UI = {
+  about: { es: 'Sobre ti', en: 'About you' },
+  aboutSub: { es: 'Cuatro preguntas rápidas sobre ti. No puntúan.', en: 'Four quick questions about you. They don’t affect your score.' },
+  back: { es: '← Atrás', en: '← Back' },
+  loading: { es: 'Calculando tu puntuación…', en: 'Calculating your score…' },
+  report: { es: 'Tu informe', en: 'Your report' },
+  audit: { es: 'Auditoría BRAVA', en: 'BRAVA Audit' },
+  gaps: { es: 'Tus tres mayores frenos', en: 'Your three biggest gaps' },
+  noGaps: { es: 'Ningún freno en esta auditoría. Tu siguiente paso es proteger lo que has construido.', en: 'No gaps on this audit. Your next step is protecting what you have built.' },
+  answered: { es: 'Respondiste:', en: 'You answered:' },
+  next: { es: 'Siguiente paso', en: 'Next step' },
+  nextText: {
+    es: 'Envíame una captura de este informe con la palabra <strong class="font-semibold text-ink">«LISTO»</strong> y te digo por dónde empezaría yo.',
+    en: 'Send me a screenshot of this report with the word <strong class="font-semibold text-ink">“READY”</strong> and I’ll tell you where I would start.',
+  },
+  cta: { es: 'Envía «LISTO» a Radha', en: 'Send “READY” to Radha' },
+  early: {
+    es: 'Aún no es el momento de trabajar juntas en 1:1, y decírtelo a tiempo también es mi trabajo. Tu informe te dice por dónde empezar: ordena primero los tres frenos y vuelve a hacer la auditoría en unos meses.',
+    en: 'It’s not yet the moment to work together 1:1, and telling you in time is also part of my job. Your report shows where to start: sort out your three gaps first and take the audit again in a few months.',
+  },
+  restart: { es: 'Empezar de nuevo', en: 'Start again' },
+  quote: { es: ['«', '»'], en: ['“', '”'] },
+};
+
+const NP = PROFILE.length;
+const TOTAL = NP + QUESTIONS.length;
 const pad = (n) => String(n).padStart(2, '0');
 const check = '<svg viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 
@@ -240,46 +315,58 @@ function initAudit() {
   const stage = $('[data-audit-stage]', flow);
   const count = $('[data-audit-count]', flow);
   const bar = $('[data-audit-progress]', flow);
-  const answers = new Array(QUESTIONS.length);
+  // answers[0..3]: chosen option index (profile); answers[4..27]: points 3 (best) … 0
+  const answers = new Array(TOTAL);
   let lastFocus = null;
+  let view = null; // { q: index } | { result: true }
+  let timer = 0;
 
   const setProgress = (i) => {
     const done = answers.filter((x) => x !== undefined).length;
-    bar.style.transform = `scaleX(${done / QUESTIONS.length})`;
-    count.textContent = i === null ? 'Your report' : `${pad(i + 1)} / ${QUESTIONS.length}`;
+    bar.style.transform = `scaleX(${done / TOTAL})`;
+    count.textContent = i === null ? t(UI.report) : `${pad(i + 1)} / ${TOTAL}`;
   };
 
-  const swap = (html, after) => {
+  const swap = (html, after, animate = true) => {
     stage.style.transition = 'none';
-    stage.style.opacity = '0';
-    stage.style.transform = 'translateY(10px)';
+    stage.style.opacity = animate ? '0' : '1';
+    stage.style.transform = animate ? 'translateY(10px)' : 'none';
     stage.innerHTML = html;
-    flow.scrollTop = 0;
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        stage.style.transition = `opacity 450ms ${EASE}, transform 450ms ${EASE}`;
-        stage.style.opacity = '1';
-        stage.style.transform = 'none';
-      })
-    );
+    if (animate) {
+      flow.scrollTop = 0;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          stage.style.transition = `opacity 450ms ${EASE}, transform 450ms ${EASE}`;
+          stage.style.opacity = '1';
+          stage.style.transform = 'none';
+        })
+      );
+    }
     after && after();
   };
 
-  const renderQuestion = (i) => {
-    const [p, q, opts] = QUESTIONS[i];
-    const P = PILLARS[p];
-    const newPillar = i === 0 || QUESTIONS[i - 1][0] !== p;
+  const optBtn = (label, k, on) =>
+    `<button type="button" data-k="${k}" aria-pressed="${on}" class="audit-opt group flex w-full items-start gap-3.5 rounded-lg border border-line-strong px-4 py-4 text-left text-[15px] leading-relaxed text-muted transition-[border-color,background,opacity] duration-200 hover:border-ink hover:text-ink"><span class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border border-line-strong transition-colors duration-200 group-hover:border-ink" aria-hidden="true"></span><span><strong class="font-semibold text-ink">${label}</strong></span></button>`;
+
+  const renderQuestion = (i, animate = true) => {
+    clearTimeout(timer);
+    view = { q: i };
+    const isProfile = i < NP;
+    const Q = isProfile ? PROFILE[i] : QUESTIONS[i - NP];
+    const P = isProfile ? null : PILLARS[Q.p];
+    const first = isProfile ? i === 0 : i === NP || QUESTIONS[i - NP - 1].p !== Q.p;
+    const isOn = (k) => (isProfile ? answers[i] === k : answers[i] === 3 - k);
+    const chip = isProfile
+      ? `<span class="chip"><span class="dot !h-2 !w-2" style="background:var(--color-aqua)"></span>${t(UI.about)}</span>`
+      : `<span class="chip"><span class="dot !h-2 !w-2" style="background:var(${P.col})"></span>${pad(Q.p + 1)} / 04 · ${t(P.key)}</span>`;
     setProgress(i);
     swap(
-      `<div class="flex items-center justify-between gap-3"><span class="chip"><span class="dot !h-2 !w-2" style="background:var(${P.col})"></span>${pad(p + 1)} / 04 · ${P.key}</span>${i > 0 ? '<button type="button" class="meta transition-colors hover:text-ink" data-back>← Back</button>' : ''}</div>
-      ${newPillar ? `<p class="mt-4 max-w-[52ch] text-sm leading-relaxed text-muted">${P.sub}</p>` : ''}
-      <h2 id="aq" class="mt-7 font-display text-2xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">${q}</h2>
-      <div role="group" aria-labelledby="aq" class="mt-7 grid gap-2.5">${opts
-        .map(
-          (a, k) =>
-            `<button type="button" data-k="${k}" aria-pressed="${answers[i] === 3 - k}" class="audit-opt group flex w-full items-start gap-3.5 rounded-lg border border-line-strong px-4 py-4 text-left text-[15px] leading-relaxed text-muted transition-[border-color,background,opacity] duration-200 hover:border-ink hover:text-ink"><span class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border border-line-strong transition-colors duration-200 group-hover:border-ink" aria-hidden="true"></span><span><strong class="font-semibold text-ink">${a}</strong></span></button>`
-        )
-        .join('')}</div>`
+      `<div class="flex items-center justify-between gap-3">${chip}${i > 0 ? `<button type="button" class="meta transition-colors hover:text-ink" data-back>${t(UI.back)}</button>` : ''}</div>
+      ${first ? `<p class="mt-4 max-w-[52ch] text-sm leading-relaxed text-muted">${isProfile ? t(UI.aboutSub) : t(P.sub)}</p>` : ''}
+      <h2 id="aq" class="mt-7 font-display text-2xl font-medium leading-tight tracking-tight text-ink sm:text-3xl">${t(Q.q)}</h2>
+      <div role="group" aria-labelledby="aq" class="mt-7 grid gap-2.5">${Q.opts.map((a, k) => optBtn(t(a), k, isOn(k))).join('')}</div>`,
+      null,
+      animate
     );
     const btns = $$('.audit-opt', stage);
     const mark = (b, on) => {
@@ -296,80 +383,108 @@ function initAudit() {
       b.addEventListener('click', () => {
         if (locked) return;
         locked = true;
-        answers[i] = 3 - +b.dataset.k; // score 3 (best) … 0
+        const k = +b.dataset.k;
+        answers[i] = isProfile ? k : 3 - k;
         btns.forEach((o) => {
           mark(o, o === b);
           o.style.opacity = o === b ? '1' : '0.5';
         });
         setProgress(i);
-        setTimeout(() => (i < QUESTIONS.length - 1 ? renderQuestion(i + 1) : renderResult()), 380);
+        timer = setTimeout(() => (i < TOTAL - 1 ? renderQuestion(i + 1) : renderLoading()), 380);
       })
     );
     $('[data-back]', stage)?.addEventListener('click', () => renderQuestion(i - 1));
-    (btns.find((b) => b.getAttribute('aria-pressed') === 'true') || btns[0]).focus({ preventScroll: true });
+    if (animate) (btns.find((b) => b.getAttribute('aria-pressed') === 'true') || btns[0]).focus({ preventScroll: true });
   };
 
-  const renderResult = () => {
+  const renderLoading = () => {
+    view = { loading: true };
     setProgress(null);
+    swap(
+      `<div class="grid min-h-[40vh] place-items-center text-center"><div><span class="mx-auto block h-2.5 w-2.5 animate-pulse rounded-full" style="background:var(--color-burgundy)"></span><p class="meta mt-5" data-loading>${t(UI.loading)}</p></div></div>`
+    );
+    timer = setTimeout(() => renderResult(), reduceMotion ? 300 : 1300);
+  };
+
+  const score = () => {
     const per = PILLARS.map((_, p) => {
-      const idx = QUESTIONS.map((q, i) => (q[0] === p ? i : -1)).filter((i) => i >= 0);
-      const sum = idx.reduce((s, i) => s + answers[i], 0);
-      return { idx, score: Math.round((sum / (idx.length * 3)) * 25) };
+      const idx = QUESTIONS.map((q, j) => (q.p === p ? NP + j : -1)).filter((j) => j >= 0);
+      const sum = idx.reduce((s, j) => s + answers[j], 0);
+      return { idx, score: Math.round((sum * 25) / 18) };
     });
     const total = per.reduce((s, x) => s + x.score, 0);
-    const ph = PHASES.find((x) => total >= x.min);
-    // three biggest gaps: lowest answers, weakest pillar first on ties
-    const gaps = QUESTIONS.map((q, i) => ({ i, s: answers[i], ps: per[q[0]].score }))
-      .filter((g) => g.s < 3)
-      .sort((a, b) => a.s - b.s || a.ps - b.ps || a.i - b.i)
+    // three biggest gaps: most points lost; ties go to the lowest-scoring pillar
+    const gaps = QUESTIONS.map((q, j) => ({ j, lost: 3 - answers[NP + j], ps: per[q.p].score }))
+      .filter((g) => g.lost > 0)
+      .sort((a, b) => b.lost - a.lost || a.ps - b.ps || a.j - b.j)
       .slice(0, 3);
+    return { per, total, gaps };
+  };
+
+  const renderResult = (animate = true) => {
+    clearTimeout(timer);
+    view = { result: true };
+    setProgress(null);
+    const { per, total, gaps } = score();
+    const lv = LEVEL_BANDS.find((x) => total >= x.min);
+    const early = answers[2] !== undefined && answers[2] < 2; // under 10.000€ a month
+    const [qo, qc] = t(UI.quote);
     const barCol = (s) => (s >= 19 ? '--color-green' : s >= 12 ? '--color-amber' : '--color-infra');
+    const tr = animate ? (d) => `transition:width 900ms ${EASE} ${d}ms` : () => '';
 
     swap(
-      `<div class="flex items-center justify-between gap-3"><span class="chip"><span class="dot !h-2 !w-2" style="background:var(--color-aqua)"></span>Your report</span><span class="chip chip-mono">BRAVA Brand Audit</span></div>
+      `<div class="flex items-center justify-between gap-3"><span class="chip"><span class="dot !h-2 !w-2" style="background:var(--color-aqua)"></span>${t(UI.report)}</span><span class="chip chip-mono">${t(UI.audit)}</span></div>
       <div class="@container mt-7 grid items-center gap-7 sm:grid-cols-[minmax(0,46%)_1fr] sm:gap-9">
-        <div class="relative mx-auto aspect-square w-full max-w-[320px]"><svg viewBox="0 0 400 400" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" data-gauge="result"></svg><div class="absolute inset-0 grid place-items-center"><div class="flex flex-col items-center"><span class="h-stat leading-none tabular-nums" style="font-size:clamp(2.6rem,12vw,4.25rem)" data-total>0</span><span class="meta mt-1">/100</span></div></div></div>
-        <div class="min-w-0"><p class="font-display text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">${ph.name}</p><p class="meta mt-1">${ph.phase}</p><p class="mt-4 text-[15px] leading-relaxed text-muted">${ph.text}</p>
+        <div class="relative mx-auto aspect-square w-full max-w-[320px]"><svg viewBox="0 0 400 400" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" data-gauge="result"></svg><div class="absolute inset-0 grid place-items-center"><div class="flex flex-col items-center"><span class="h-stat leading-none tabular-nums" style="font-size:clamp(2.6rem,12vw,4.25rem)" data-total>${animate ? 0 : total}</span><span class="meta mt-1">/100</span></div></div></div>
+        <div class="min-w-0"><p class="font-display text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">${t(lv.name)}</p><p class="meta mt-1">${t(lv.phase)}</p><p class="mt-4 text-[15px] leading-relaxed text-muted">${t(lv.text)}</p>
         <ul class="mt-6 grid gap-3">${per
           .map(
             (x, p) =>
-              `<li><div class="flex items-baseline justify-between gap-2"><span class="inline-flex items-center gap-1.5 text-[13px] text-muted"><span class="dot" style="background:var(${PILLARS[p].col})"></span>${PILLARS[p].key}</span><span class="meta !text-[11px]">${x.score}/25</span></div><div class="mt-1 h-1.5 overflow-hidden rounded-full bg-line-strong"><div class="h-full rounded-full" data-w="${(x.score / 25) * 100}%" style="width:0;background:var(${barCol(x.score)});transition:width 900ms ${EASE} ${300 + p * 120}ms"></div></div></li>`
+              `<li><div class="flex items-baseline justify-between gap-2"><span class="inline-flex items-center gap-1.5 text-[13px] text-muted"><span class="dot" style="background:var(${PILLARS[p].col})"></span>${t(PILLARS[p].key)}</span><span class="meta !text-[11px]">${x.score}/25</span></div><div class="mt-1 h-1.5 overflow-hidden rounded-full bg-line-strong"><div class="h-full rounded-full" data-w="${(x.score / 25) * 100}%" style="width:${animate ? 0 : (x.score / 25) * 100 + '%'};background:var(${barCol(x.score)});${tr(300 + p * 120)}"></div></div></li>`
           )
           .join('')}</ul></div>
       </div>
-      <div class="mt-12 border-t border-line pt-8"><p class="eyebrow">Your three biggest gaps</p>
+      <div class="mt-12 border-t border-line pt-8"><p class="eyebrow">${t(UI.gaps)}</p>
       ${
         gaps.length
           ? `<ol class="mt-5 divide-y divide-line">${gaps
               .map((g, n) => {
-                const [p, q, opts, fix] = QUESTIONS[g.i];
-                return `<li class="grid grid-cols-[auto_1fr] gap-4 py-5 first:pt-0"><span class="meta pt-1 tabular-nums">${pad(n + 1)}</span><div><p class="flex items-center gap-2.5 font-display text-lg font-medium leading-tight tracking-tight text-ink"><span class="dot" style="background:var(${PILLARS[p].col})"></span>${fix}</p><p class="mt-1.5 text-[14px] leading-relaxed text-muted">${PILLARS[p].key} · “${q}” You answered: ${opts[3 - g.s]}.</p></div></li>`;
+                const Q = QUESTIONS[g.j];
+                return `<li class="grid grid-cols-[auto_1fr] gap-4 py-5 first:pt-0"><span class="meta pt-1 tabular-nums">${pad(n + 1)}</span><div><p class="flex items-start gap-2.5 font-display text-lg font-medium leading-tight tracking-tight text-ink"><span class="dot mt-2 shrink-0" style="background:var(${PILLARS[Q.p].col})"></span><span>${t(Q.fix)}</span></p><p class="mt-1.5 text-[14px] leading-relaxed text-muted">${t(PILLARS[Q.p].key)} · ${qo}${t(Q.q)}${qc} ${t(UI.answered)} ${t(Q.opts[g.lost])}.</p></div></li>`;
               })
               .join('')}</ol>`
-          : '<p class="mt-4 text-[15px] leading-relaxed text-muted">No gaps on this audit. Your next step is protecting what you have built.</p>'
+          : `<p class="mt-4 text-[15px] leading-relaxed text-muted">${t(UI.noGaps)}</p>`
       }</div>
-      <div class="wash mt-10 px-5 py-5 sm:px-6"><p class="meta">Next step</p><p class="mt-2 leading-relaxed text-muted">Send me a screenshot of this report with the word <strong class="font-semibold text-ink">“LISTO”</strong> and I'll tell you where I would start.</p>
-      <div class="mt-5 flex flex-wrap gap-3"><a href="${IG}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Envía “LISTO” a Radha<span aria-hidden="true">→</span></a><button type="button" class="btn btn-ghost" data-restart>Start again</button></div></div>`,
+      ${
+        early
+          ? `<div class="wash mt-10 px-5 py-5 sm:px-6" data-early><p class="meta">${t(UI.next)}</p><p class="mt-2 leading-relaxed text-muted">${t(UI.early)}</p>
+      <div class="mt-5 flex flex-wrap gap-3"><button type="button" class="btn btn-ghost" data-restart>${t(UI.restart)}</button></div></div>`
+          : `<div class="wash mt-10 px-5 py-5 sm:px-6"><p class="meta">${t(UI.next)}</p><p class="mt-2 leading-relaxed text-muted">${t(UI.nextText)}</p>
+      <div class="mt-5 flex flex-wrap gap-3"><a href="${IG}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${t(UI.cta)}<span aria-hidden="true">→</span></a><button type="button" class="btn btn-ghost" data-restart>${t(UI.restart)}</button></div></div>`
+      }`,
       () => {
-        const quads = per.map((x) => x.idx.map((i) => answers[i]));
-        drawGauge($('[data-gauge="result"]', stage), quads, { big: true });
-        requestAnimationFrame(() => requestAnimationFrame(() => $$('[data-w]', stage).forEach((b) => (b.style.width = b.dataset.w))));
-        const out = $('[data-total]', stage);
-        if (reduceMotion) out.textContent = total;
-        else {
-          const t0 = performance.now();
-          const step = (now) => {
-            const t = Math.min(1, (now - t0) / 1200);
-            out.textContent = Math.round(total * (1 - Math.pow(1 - t, 3)));
-            if (t < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
+        const quads = per.map((x) => x.idx.map((j) => answers[j]));
+        drawGauge($('[data-gauge="result"]', stage), quads, { big: true, animate });
+        if (animate) {
+          requestAnimationFrame(() => requestAnimationFrame(() => $$('[data-w]', stage).forEach((b) => (b.style.width = b.dataset.w))));
+          const out = $('[data-total]', stage);
+          if (reduceMotion) out.textContent = total;
+          else {
+            const t0 = performance.now();
+            const step = (now) => {
+              const k = Math.min(1, (now - t0) / 1200);
+              out.textContent = Math.round(total * (1 - Math.pow(1 - k, 3)));
+              if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }
         }
         $('[data-restart]', stage).addEventListener('click', () => {
           answers.fill(undefined);
           renderQuestion(0);
         });
-      }
+      },
+      animate
     );
   };
 
@@ -383,6 +498,8 @@ function initAudit() {
     requestAnimationFrame(() => flow.classList.add('is-open'));
   };
   const close = () => {
+    clearTimeout(timer);
+    if (view && view.loading) view = null;
     flow.classList.remove('is-open');
     document.documentElement.classList.remove('audit-open');
     lenis && lenis.start();
@@ -390,18 +507,34 @@ function initAudit() {
     lastFocus && lastFocus.focus({ preventScroll: true });
   };
 
+  // re-render the open screen in the new language, without replaying its entrance
+  onLang(() => {
+    if (!view) return;
+    if (view.result) renderResult(false);
+    else if (view.loading) {
+      const l = $('[data-loading]', stage);
+      if (l) l.textContent = t(UI.loading);
+      count.textContent = t(UI.report);
+    } else renderQuestion(view.q, false);
+  });
+
   $$('[data-audit-start]').forEach((b) => b.addEventListener('click', open));
   $('[data-audit-close]', flow).addEventListener('click', close);
   document.addEventListener('keydown', (e) => {
     if (flow.hidden) return;
     if (e.key === 'Escape') close();
     const n = +e.key;
-    if (n >= 1 && n <= 4) $$('.audit-opt', stage)[n - 1]?.click();
+    if (n >= 1 && n <= 9) $$('.audit-opt', stage)[n - 1]?.click();
   });
   if (location.hash === '#start') open();
 }
 
+const TITLE = { es: 'Auditoría BRAVA · Descubre tu Puntuación BRAVA', en: 'BRAVA Audit · Get your BRAVA Score' };
+
 function boot() {
+  initLang();
+  document.title = t(TITLE);
+  onLang(() => (document.title = t(TITLE)));
   initScroll();
   initReveals();
   initExample();

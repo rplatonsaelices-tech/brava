@@ -3,7 +3,7 @@
    Vanilla JS, no build step. Each section has its own init function.
    ========================================================================= */
 import createGlobe from '../vendor/cobe.esm.js';
-import { initLang, onLang, t } from './i18n.js';
+import { initLang, onLang, t, getLang } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -211,10 +211,10 @@ function reveal(el, delay = 0) {
 function initHero() {
   const dial = $('[data-hero-dial]');
   const cue = $('[data-scroll-cue]');
-  const marker = $('.marker');
-  if (marker) {
-    marker.classList.remove('on');
-    setTimeout(() => marker.classList.add('on'), 250);
+  const heroMarkers = $$('h1 .marker');
+  if (heroMarkers.length) {
+    heroMarkers.forEach((mk) => mk.classList.remove('on'));
+    setTimeout(() => heroMarkers.forEach((mk) => mk.classList.add('on')), 250);
   }
   if (dial) {
     let idle = 0;
@@ -511,26 +511,29 @@ function initVenn() {
 function initFlywheel() {
   const section = $('#flywheel');
   if (!section) return;
-  const svg = $('svg[viewBox="0 0 500 500"]', section);
-  const arcs = $$(':scope > g', svg).slice(0, 4);
-  const colors = ['--color-aqua', '--color-amber', '--color-yellow', '--color-green'];
+  const web = $('[data-web]', section);
+  if (!web) return;
+  const nodes = $$('.web-node', web);
+  const spokes = $$('.web-spokes line', web);
+  const rings = $$('.web-rings path', web);
+  const labels = $$('.web-label', web);
   const cards = $$('.card.group', section);
-  let y = 0, angle = 0;
-  onScroll((v) => (y = v));
-  const spin = () => {
-    angle = lerp(angle, y * 0.12, 0.08);
-    svg.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-    requestAnimationFrame(spin);
-  };
-  spin();
+  const colors = ['--color-aqua', '--color-amber', '--color-yellow', '--color-green', '--color-infra'];
+  // threads start undrawn and spin in when the web comes into view
+  if (!reduceMotion) {
+    [...spokes, ...rings].forEach((p) => {
+      const len = Math.ceil(p.getTotalLength()) + 2;
+      p.style.strokeDasharray = `${len}`;
+      p.style.strokeDashoffset = `${len}`;
+    });
+  }
   const setActive = (idx) => {
-    arcs.forEach((g, i) => {
-      const [arc, dot] = g.children;
+    nodes.forEach((n, i) => {
       const on = i === idx;
-      arc.setAttribute('stroke', on || idx === -1 ? `var(${colors[i]})` : 'var(--color-line-strong)');
-      arc.setAttribute('stroke-width', on ? '3' : '1.5');
-      arc.setAttribute('opacity', idx === -1 || on ? '1' : '0.35');
-      dot.setAttribute('opacity', idx === -1 || on ? '1' : '0.3');
+      n.classList.toggle('on', on);
+      $('.halo', n).setAttribute('opacity', on ? '0.22' : '0');
+      spokes[i].setAttribute('stroke', on ? `var(${colors[i]})` : 'rgb(255 255 255 / 0.2)');
+      labels[i]?.classList.toggle('on', on);
     });
     cards.forEach((c, i) => (c.style.borderColor = i === idx ? `var(${colors[i]})` : ''));
   };
@@ -538,9 +541,19 @@ function initFlywheel() {
     c.addEventListener('mouseenter', () => setActive(i));
     c.addEventListener('mouseleave', () => setActive(-1));
   });
-  // light the arcs one by one when the wheel comes into view
-  onceInView(svg, async () => {
-    for (let i = 0; i < 4; i++) {
+  onceInView(web, async () => {
+    if (!reduceMotion) {
+      spokes.forEach((p, i) => {
+        p.style.transition = `stroke-dashoffset 900ms cubic-bezier(0.22,1,0.36,1) ${i * 90}ms, stroke 300ms`;
+        p.style.strokeDashoffset = '0';
+      });
+      rings.forEach((p, i) => {
+        p.style.transition = `stroke-dashoffset 1400ms cubic-bezier(0.22,1,0.36,1) ${400 + i * 160}ms`;
+        p.style.strokeDashoffset = '0';
+      });
+      await wait(1200);
+    }
+    for (let i = 0; i < nodes.length; i++) {
       setActive(i);
       await wait(380);
     }
@@ -597,10 +610,10 @@ function initAudit() {
   }
 
   const stages = [
-    [0, 'Starting Out', 'The pieces are still missing. Start with one pillar and build the habit.'],
-    [35, 'Foundations', "Pieces exist but they're not connected. The flywheel isn't turning yet."],
-    [60, 'Gaining Momentum', 'The flywheel is turning. Now remove the biggest friction point.'],
-    [80, 'Compounding', 'Every pillar feeds the next. Protect the cadence and scale with leverage.'],
+    [0, { es: 'Empezando', en: 'Starting Out' }, { es: 'Aún faltan piezas. Empieza por un pilar y crea el hábito.', en: 'The pieces are still missing. Start with one pillar and build the habit.' }],
+    [35, { es: 'Fundamentos', en: 'Foundations' }, { es: 'Las piezas están ahí, pero no están conectadas. El motor aún no ha arrancado.', en: "Pieces exist but they're not connected. The flywheel isn't turning yet." }],
+    [60, { es: 'Ganando impulso', en: 'Gaining Momentum' }, { es: 'El motor ya gira. Ahora elimina el mayor punto de fricción.', en: 'The flywheel is turning. Now remove the biggest friction point.' }],
+    [80, { es: 'Acumulando', en: 'Compounding' }, { es: 'Cada pilar alimenta al siguiente. Protege el ritmo y escala con apalancamiento.', en: 'Every pillar feeds the next. Protect the cadence and scale with leverage.' }],
   ];
 
   let shown = 0;
@@ -623,14 +636,15 @@ function initAudit() {
     const litRing = Math.round((score / 100) * 120);
     ring.forEach((c, i) => c.setAttribute('fill', i < litRing ? 'var(--color-ink)' : 'var(--color-line-strong)'));
     const st = stages.filter((s) => score >= s[0]).pop();
-    if (stageTitle) stageTitle.textContent = st[1];
-    if (stageDesc) stageDesc.textContent = st[2];
+    if (stageTitle) stageTitle.textContent = t(st[1]);
+    if (stageDesc) stageDesc.textContent = t(st[2]);
     const from = shown;
     shown = score;
     if (!animate) scoreEl.textContent = score;
     else tween(400, (t) => (scoreEl.textContent = Math.round(lerp(from, score, t))));
   };
   inputs.forEach((i) => i.addEventListener('input', () => render()));
+  onLang(() => render(false));
   render(false);
 }
 
@@ -1516,8 +1530,23 @@ function initJoin() {
   const note = price.nextElementSibling;
   const payLink = $('button.meta.mt-5', section);
   const PLANS = {
-    monthly: { amount: '1.667', per: '/ mes', note: '1.667€ para empezar, después 11 pagos mensuales de 1.667€.' },
-    annual: { amount: '17.000', per: '/ año', note: '17.000€ en un único pago por los 12 meses. Ahorras 3.000€.' },
+    monthly: {
+      amount: { es: '1.667', en: '1,667' },
+      per: { es: '/ mes', en: '/ month' },
+      note: { es: '1.667€ para empezar, después 11 pagos mensuales de 1.667€.', en: '€1,667 to start, then 11 monthly payments of €1,667.' },
+    },
+    annual: {
+      amount: { es: '17.000', en: '17,000' },
+      per: { es: '/ año', en: '/ year' },
+      note: { es: '17.000€ en un único pago por los 12 meses. Ahorras 3.000€.', en: '€17,000 in a single payment for all 12 months. You save €3,000.' },
+    },
+  };
+  let cur = 'monthly';
+  const fillPlan = () => {
+    const p = PLANS[cur];
+    $('[data-amount]', price).textContent = t(p.amount);
+    $('[data-per]', price).textContent = t(p.per);
+    note.textContent = t(p.note);
   };
   const set = (plan) => {
     const isA = plan === 'annual';
@@ -1525,16 +1554,16 @@ function initJoin() {
     annual.setAttribute('aria-checked', String(isA));
     monthly.className = `rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${!isA ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`;
     annual.className = `rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${isA ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`;
-    const p = PLANS[plan];
+    cur = plan;
     price.style.transition = 'opacity 200ms';
     price.style.opacity = '0';
     setTimeout(() => {
-      $('[data-amount]', price).textContent = p.amount;
-      $('[data-per]', price).textContent = p.per;
-      note.textContent = p.note;
+      fillPlan();
       price.style.opacity = '1';
     }, 180);
   };
+  onLang(fillPlan);
+  fillPlan();
   monthly.addEventListener('click', () => set('monthly'));
   annual.addEventListener('click', () => set('annual'));
   payLink?.addEventListener('click', () => set('annual'));
@@ -1746,10 +1775,10 @@ function initSphere() {
   box.className = 'sphere-lightbox';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Proyecto ampliado');
+  box.setAttribute('aria-label', t({ es: 'Proyecto ampliado', en: 'Project details' }));
   box.innerHTML =
-    '<figure class="lb-card"><img alt=""><figcaption><p class="lb-title"></p><p class="lb-text"></p></figcaption></figure>' +
-    '<button type="button" class="sphere-lightbox-close" aria-label="Cerrar">×</button>';
+    '<figure class="lb-card"><img alt=""><figcaption data-lenis-prevent><p class="lb-title"></p><div class="lb-text"></div></figcaption></figure>' +
+    '<button type="button" class="sphere-lightbox-close" aria-label="×">×</button>';
   document.body.appendChild(box);
   const bigImg = $('img', box);
   const lbTitle = $('.lb-title', box);
@@ -1759,6 +1788,19 @@ function initSphere() {
     info = JSON.parse($('#proyectos-info')?.textContent || '{}');
   } catch {}
   let opener = null;
+  let current = null;
+  const fill = () => {
+    if (!current) return;
+    const { d, img } = current;
+    const en = getLang() === 'en';
+    lbTitle.textContent = (en ? d.title_en : d.titulo) || img.alt;
+    const html = (en ? d.en : d.es) || '';
+    lbText.innerHTML = html;
+    lbText.hidden = !html;
+    $('figcaption', box).scrollTop = 0;
+    $('.sphere-lightbox-close', box).setAttribute('aria-label', t({ es: 'Cerrar', en: 'Close' }));
+  };
+  onLang(fill);
   const close = () => {
     box.classList.remove('open');
     lenis?.start();
@@ -1777,9 +1819,8 @@ function initSphere() {
       bigImg.src = img.src;
       bigImg.alt = img.alt;
       const d = info[img.getAttribute('src').split('/').pop()] || {};
-      lbTitle.textContent = d.titulo || img.alt;
-      lbText.textContent = d.texto || '';
-      lbText.hidden = !d.texto;
+      current = { d, img };
+      fill();
       opener = n;
       box.classList.add('open');
       lenis?.stop();

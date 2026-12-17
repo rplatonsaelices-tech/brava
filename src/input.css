@@ -576,7 +576,10 @@ header.is-scrolled {
   transition: opacity 300ms ease;
 }
 .sphere-lightbox .lb-card {
-  width: min(86vw, 420px);
+  width: min(90vw, 540px);
+  max-height: calc(100svh - 7rem);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 14px;
   background: var(--color-card);
@@ -589,12 +592,18 @@ header.is-scrolled {
 .sphere-lightbox .lb-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  max-height: 60svh;
+  flex: none;
+  height: min(34svh, 300px);
   object-fit: cover;
+  object-position: center 30%;
   background: var(--color-wash);
 }
-.sphere-lightbox figcaption { padding: 1.25rem 1.5rem 1.5rem; }
+.sphere-lightbox figcaption {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
 .sphere-lightbox .lb-title {
   font-family: var(--font-display);
   font-size: 1.25rem;
@@ -602,6 +611,10 @@ header.is-scrolled {
   letter-spacing: -0.01em;
   color: var(--color-ink);
 }
+.sphere-lightbox .lb-text > * + * { margin-top: 0.75rem; }
+.sphere-lightbox .lb-text strong { color: var(--color-ink); font-weight: 600; }
+.sphere-lightbox .lb-text ul { list-style: disc; padding-left: 1.1rem; }
+.sphere-lightbox .lb-text li + li { margin-top: 0.35rem; }
 .sphere-lightbox .lb-text {
   margin-top: 0.5rem;
   font-size: 0.875rem;
@@ -677,3 +690,42 @@ html.audit-open body {
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
+
+/* Bilingual pairs: <x class="i-es"> / <x class="i-en">, shown by html[lang] */
+html[lang="es"] .i-en,
+html[lang="en"] .i-es {
+  display: none !important;
+}
+
+/* Numbered glass cards */
+.glass-card {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 55%);
+  border-color: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.num-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 1.9rem;
+  padding: 0 0.6rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* Spider-web ecosystem */
+.web-label {
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: color 300ms;
+}
+.web-label.on { color: var(--color-ink); }
+.web-node circle, .web-node text { transition: opacity 300ms, transform 300ms; }
+.web-node { transform-box: fill-box; transform-origin: center; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.web-node.on { transform: scale(1.18); }

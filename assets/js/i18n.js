@@ -8,7 +8,7 @@ const STORE = 'brava-lang';
 
 export const STRINGS = {
   es: {
-    'nav.flywheel': 'El Flywheel',
+    'nav.flywheel': 'Ecosistema Referente™',
     'nav.phases': 'Las fases',
     'nav.proyectos': 'Proyectos',
     'nav.join': 'Cómo unirte',
@@ -21,7 +21,7 @@ export const STRINGS = {
     'cta.short': 'Envía “LISTO”',
     'cta': 'Envía “LISTO” a Radha',
     'cta.dm':
-      'Escríbeme “LISTO” por <a href="https://www.instagram.com/radhaplaton__/" target="_blank" rel="noopener noreferrer" class="text-ink underline underline-offset-4 transition-opacity hover:opacity-70">Instagram</a>. Es la única puerta de entrada.',
+      'Escríbeme “LISTO” por <a href="https://www.instagram.com/radhaplaton__/" target="_blank" rel="noopener noreferrer" class="text-ink underline underline-offset-4 transition-opacity hover:opacity-70">Instagram</a>. Es la única forma de acceder.',
     'fit.chip': 'Test de encaje',
     'fit.title': '¿Eres un miembro perfecto? <span class="follow">20 preguntas. Unos 5 minutos.</span>',
     'fit.intro':
@@ -63,7 +63,9 @@ export const STRINGS = {
     'fit.proof': 'Basado en el perfil <strong class="font-semibold text-ink">que comparten las marcas con las que mejor trabajo.</strong>',
   },
   en: {
+    'nav.flywheel': 'The Ecosystem™',
     'nav.proyectos': 'Projects',
+    'nav.join': 'How to Join',
     'bar.short': 'January 2027',
     'bar.open': 'Applications open',
     'bar.full': 'We start in January 2027. Doors close 28 Dec. 5 spots available.',

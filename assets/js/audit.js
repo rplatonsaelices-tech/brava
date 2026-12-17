@@ -25,6 +25,37 @@ function initScroll() {
   }
 }
 
+/* ------------------------------------------- in-page links (legal pages) */
+function initAnchors() {
+  const links = $$('a[href^="#"]').filter((a) => a.getAttribute('href').length > 1);
+  if (!links.length) return;
+  links.forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      e.preventDefault();
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(el, { offset: -32, duration: 1.1 });
+      }
+      else el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      history.replaceState(null, '', a.getAttribute('href'));
+    })
+  );
+  // highlight the section being read in the table of contents
+  const toc = new Map($$('[data-toc]').map((a) => [a.dataset.toc, a]));
+  if (!toc.size) return;
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        toc.forEach((a, id) => a.classList.toggle('is-current', id === en.target.id));
+      }),
+    { rootMargin: '-20% 0px -70% 0px' }
+  );
+  toc.forEach((_, id) => document.getElementById(id) && io.observe(document.getElementById(id)));
+}
+
 /* --------------------------------------------------------------- reveals */
 function reveal(el, delay = 0) {
   const s = el.getAttribute('style') || '';
@@ -535,8 +566,13 @@ const TITLE = { es: 'Auditoría BRAVA · Descubre tu Puntuación BRAVA', en: 'BR
 
 function boot() {
   initLang();
-  document.title = t(TITLE);
-  onLang(() => (document.title = t(TITLE)));
+  const d = document.documentElement.dataset;
+  const title = d.titleEn ? { es: d.titleEs, en: d.titleEn } : $('[data-audit-flow]') ? TITLE : null;
+  if (title) {
+    document.title = t(title);
+    onLang(() => (document.title = t(title)));
+  }
+  initAnchors();
   initScroll();
   initReveals();
   initExample();

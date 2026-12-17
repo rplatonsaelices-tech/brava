@@ -729,3 +729,8 @@ html[lang="en"] .i-es {
 .web-node circle, .web-node text { transition: opacity 300ms, transform 300ms; }
 .web-node { transform-box: fill-box; transform-origin: center; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
 .web-node.on { transform: scale(1.18); }
+
+/* Legal pages: current section in the table of contents */
+[data-toc].is-current {
+  color: var(--color-ink);
+}

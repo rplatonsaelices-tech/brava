@@ -3,7 +3,7 @@
 Assets (CSS, JS, images) are served from this public GitHub repo through jsDelivr,
 pinned to one commit so the live page never changes by surprise.
 Usage: python3 tools/ghl_build.py css            (writes assets/css/styles.ghl.css; commit and push it)
-       python3 tools/ghl_build.py <commit-sha> [landing-url] [audit-url]
+       python3 tools/ghl_build.py <commit-sha> [landing-url] [audit-url] [privacy-url]
 """
 import re, sys, pathlib
 
@@ -11,6 +11,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 sha = sys.argv[1]
 home_url = sys.argv[2] if len(sys.argv) > 2 else '/'
 audit_url = sys.argv[3] if len(sys.argv) > 3 else 'PEGA-AQUI-EL-ENLACE-DE-LA-AUDITORIA'
+privacy_url = sys.argv[4] if len(sys.argv) > 4 else '/privacidad'
 cdn = f'https://cdn.jsdelivr.net/gh/rplatonsaelices-tech/brava@{sha}/'
 
 def block_end(css, i):
@@ -53,7 +54,7 @@ def build(src, out, title):
     html = '\n'.join(keep) + '\n' + body.strip() + '\n'
     html = html.replace('assets/css/styles.css', 'assets/css/styles.ghl.css')
     html = re.sub(r'((?:src|href|srcset|poster)=")assets/', r'\1' + cdn + 'assets/', html)
-    html = html.replace('href="auditoria.html"', f'href="{audit_url}"').replace('href="index.html"', f'href="{home_url}"')
+    html = html.replace('href="auditoria.html"', f'href="{audit_url}"').replace('href="index.html"', f'href="{home_url}"').replace('href="privacidad.html"', f'href="{privacy_url}"')
     assert 'src="assets/' not in html and 'href="assets/' not in html
     note = (f'<!-- BRAVA · {title} · versión para GoHighLevel.\n'
             f'     Pega TODO este código en un elemento "Custom HTML" a ancho completo, en una sección sin márgenes.\n'
@@ -66,3 +67,4 @@ if sha == 'css':
 
 build('index.html', 'ghl/landing.html', 'Landing')
 build('auditoria.html', 'ghl/auditoria.html', 'Auditoría')
+build('privacidad.html', 'ghl/privacidad.html', 'Política de privacidad')

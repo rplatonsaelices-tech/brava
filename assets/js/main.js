@@ -1528,7 +1528,7 @@ function initJoin() {
   const [monthly, annual] = $$('button', group);
   const price = $('.h-stat', section);
   const note = price.nextElementSibling;
-  const payLink = $('button.meta.mt-5', section);
+  const payLink = $('[data-pay-link]', section);
   const PLANS = {
     monthly: {
       amount: { es: '1.667', en: '1,667' },

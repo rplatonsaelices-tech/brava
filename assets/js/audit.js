@@ -562,7 +562,7 @@ function initAudit() {
   if (location.hash === '#start') open();
 }
 
-const TITLE = { es: 'Auditoría BRAVA · Descubre tu Puntuación BRAVA', en: 'BRAVA Audit · Get your BRAVA Score' };
+const TITLE = { es: 'Auditoría gratuita de negocio y marca · BRAVA', en: 'Free business and brand audit · BRAVA' };
 
 function boot() {
   initLang();

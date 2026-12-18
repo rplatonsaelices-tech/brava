@@ -268,6 +268,8 @@ function initCounters() {
     const num = $(':scope > span > span', stat);
     if (!num) return;
     const target = targets[i] ?? 100;
+    // the real figure stays in the HTML for crawlers; animate from 0 for people
+    num.textContent = '0';
     onceInView(stat, () => {
       tween(2200, (t) => (num.textContent = Math.round(target * t).toLocaleString('es-ES', { useGrouping: true })), easeOut);
     });

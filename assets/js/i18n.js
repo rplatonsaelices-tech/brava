@@ -114,7 +114,10 @@ const saved = (() => {
     return null;
   }
 })();
-let lang = saved === 'es' || saved === 'en' ? saved : /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+// Single-language pages (built by tools/ghl_build.py) carry data-lang-fixed and link to
+// their translation; the bilingual source pages switch language in place.
+const fixed = document.documentElement.dataset.langFixed;
+let lang = fixed || (saved === 'es' || saved === 'en' ? saved : /^es\b/i.test(navigator.language || '') ? 'es' : 'en');
 
 const subs = [];
 export const getLang = () => lang;
@@ -145,6 +148,14 @@ export function setLang(next) {
 }
 
 export function initLang() {
+  if (fixed) {
+    // the switch is a plain link to the other page; just remember the choice
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lang]');
+      if (b) try { localStorage.setItem(STORE, b.dataset.lang); } catch {}
+    });
+    return;
+  }
   apply();
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]');

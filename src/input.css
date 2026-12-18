@@ -673,7 +673,8 @@ html.audit-open body {
   letter-spacing: 0.14em;
   color: var(--color-line-strong);
 }
-.lang-switch button {
+.lang-switch button,
+.lang-switch a {
   padding: 0.5rem 0.2rem;
   color: var(--color-soft);
   letter-spacing: inherit;
@@ -681,10 +682,13 @@ html.audit-open body {
   transition: color 220ms ease;
 }
 .lang-switch button:hover,
-.lang-switch button[aria-pressed="true"] {
+.lang-switch a:hover,
+.lang-switch [aria-pressed="true"],
+.lang-switch [aria-current="true"] {
   color: var(--color-ink);
 }
-.lang-switch button[aria-pressed="true"] {
+.lang-switch [aria-pressed="true"],
+.lang-switch [aria-current="true"] {
   text-decoration: underline;
   text-decoration-color: var(--color-burgundy);
   text-decoration-thickness: 2px;

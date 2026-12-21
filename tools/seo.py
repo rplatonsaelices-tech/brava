@@ -11,10 +11,10 @@ import html, json, re, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
-SITE = 'https://www.estrategia.consultoriabrava.es'
+SITE = 'https://estrategia.consultoriabrava.es'
 PATHS = {
-    'es': {'index.html': '/', 'auditoria.html': '/auditoria', 'privacidad.html': '/privacidad'},
-    'en': {'index.html': '/en', 'auditoria.html': '/en-audit', 'privacidad.html': '/en-privacy'},
+    'es': {'index.html': '/hello-es', 'auditoria.html': '/auditoria', 'privacidad.html': '/privacidad'},
+    'en': {'index.html': '/hello-en', 'auditoria.html': '/en-audit', 'privacidad.html': '/en-privacy'},
 }
 LOCALE = {'es': 'es_ES', 'en': 'en_GB'}
 ORG_ID, PERSON_ID, SITE_ID = SITE + '/#brava', SITE + '/#radha', SITE + '/#website'

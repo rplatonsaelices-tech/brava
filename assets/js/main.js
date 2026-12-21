@@ -135,13 +135,11 @@ function initHeader() {
     closeMenu = () => set(false);
   }
 
-  // Countdown to the next 28 December (doors close)
+  // Countdown to doors closing: 11 January 2027, 23:59:59 (local time)
   const box = $('[aria-label="Tiempo hasta el cierre de puertas"]', header);
   if (box) {
     const cells = $$(':scope > span', box);
-    const now = new Date();
-    let target = new Date(now.getFullYear(), 11, 28, 0, 0, 0);
-    if (target <= now) target = new Date(now.getFullYear() + 1, 11, 28);
+    const target = new Date(2027, 0, 11, 23, 59, 59);
     const tick = () => {
       let s = Math.max(0, Math.floor((target - new Date()) / 1000));
       const vals = [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];

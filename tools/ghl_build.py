@@ -72,10 +72,14 @@ def build(src, lang, out, title, table):
     head = re.search(r'<head>(.*?)</head>', s, re.S).group(1)
     body = re.search(r'<body[^>]*>(.*)</body>', s, re.S).group(1)
     keep = [l for l in head.splitlines() if 'fonts.g' in l or 'stylesheet' in l]
-    fix = f'<script>document.documentElement.lang="{lang}";document.documentElement.dataset.langFixed="{lang}"</script>'
+    # window.BRAVA_LANG survives a host page (GHL) that rewrites <html lang> after load
+    fix = (f'<script>window.BRAVA_LANG="{lang}";document.documentElement.lang="{lang}";'
+           f'document.documentElement.dataset.langFixed="{lang}"</script>')
     html = fix + '\n' + '\n'.join(keep) + '\n' + body.strip() + '\n'
     html = seo.strip_other_lang(html, lang)
     html = apply_i18n_keys(html, table[lang])
+    # one language left: drop the i-xx classes so the text never depends on <html lang>
+    html = html.replace(f' class="i-{lang}"', '')
     # no language switch inside the running audit: it would restart the test
     i = html.find('data-audit-flow')
     if i != -1:
@@ -91,7 +95,7 @@ def build(src, lang, out, title, table):
     for page, path in paths.items():
         html = html.replace(f'href="{page}"', f'href="{path}"')
     assert 'src="assets/' not in html and 'href="assets/' not in html
-    assert 'class="i-' + ('en' if lang == 'es' else 'es') + '"' not in html
+    assert 'class="i-' not in html
     note = (f'<!-- BRAVA · {title} · versión para GoHighLevel · ruta {paths[src]}\n'
             f'     Pega TODO este código en un elemento "Custom HTML" a ancho completo, en una sección sin márgenes.\n'
             f'     Estilos, scripts e imágenes se cargan desde el repositorio (commit {sha[:7]}). -->\n')

@@ -116,7 +116,7 @@ const saved = (() => {
 })();
 // Single-language pages (built by tools/ghl_build.py) carry data-lang-fixed and link to
 // their translation; the bilingual source pages switch language in place.
-const fixed = document.documentElement.dataset.langFixed;
+const fixed = window.BRAVA_LANG || document.documentElement.dataset.langFixed;
 let lang = fixed || (saved === 'es' || saved === 'en' ? saved : /^es\b/i.test(navigator.language || '') ? 'es' : 'en');
 
 const subs = [];
@@ -126,6 +126,15 @@ export const onLang = (fn) => subs.push(fn);
 export const t = (o) => (o == null || typeof o === 'string' ? o : o[lang] ?? o.en ?? o.es);
 
 const originals = new WeakMap();
+
+// A host page (GHL) may reset <html lang> after load: put the fixed language back.
+if (fixed) {
+  const root = document.documentElement;
+  new MutationObserver(() => {
+    if (root.lang !== fixed) root.lang = fixed;
+    if (root.dataset.langFixed !== fixed) root.dataset.langFixed = fixed;
+  }).observe(root, { attributes: true, attributeFilter: ['lang', 'data-lang-fixed'] });
+}
 
 function apply() {
   document.documentElement.lang = lang;

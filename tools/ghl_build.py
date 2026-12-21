@@ -88,12 +88,13 @@ def build(src, lang, out, title, table):
             html = html[:j] + html[seo.element_end(html, j, 'div'):]
     # the ES / EN switch becomes a link to this page in the other language
     html = re.sub(r'<button type="button" data-lang="(es|en)" aria-pressed="false">(ES|EN)</button>',
-                  lambda m: f'<a href="{seo.PATHS[m.group(1)][src]}" hreflang="{m.group(1)}" lang="{m.group(1)}" data-lang="{m.group(1)}"'
+                  lambda m: f'<a href="{seo.SITE}{seo.PATHS[m.group(1)][src]}" hreflang="{m.group(1)}" lang="{m.group(1)}" data-lang="{m.group(1)}"'
                             + (' aria-current="true"' if m.group(1) == lang else '') + f'>{m.group(2)}</a>', html)
     html = html.replace('assets/css/styles.css', 'assets/css/styles.ghl.css')
     html = re.sub(r'((?:src|href|srcset|poster)=")assets/', r'\1' + cdn + 'assets/', html)
     for page, path in paths.items():
-        html = html.replace(f'href="{page}"', f'href="{path}"')
+        # absolute links: they also work from GHL's preview domain
+        html = html.replace(f'href="{page}"', f'href="{seo.SITE}{path}"')
     assert 'src="assets/' not in html and 'href="assets/' not in html
     assert 'class="i-' not in html
     note = (f'<!-- BRAVA · {title} · versión para GoHighLevel · ruta {paths[src]}\n'

@@ -13,8 +13,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 
 SITE = 'https://estrategia.consultoriabrava.es'
 PATHS = {
-    'es': {'index.html': '/hello-es', 'auditoria.html': '/auditoria', 'privacidad.html': '/privacidad'},
-    'en': {'index.html': '/hello-en', 'auditoria.html': '/en-audit', 'privacidad.html': '/en-privacy'},
+    'es': {'index.html': '/hello-es', 'auditoria.html': '/brand-audit-es', 'privacidad.html': '/privacy-es'},
+    'en': {'index.html': '/hello-en', 'auditoria.html': '/brand-audit-en', 'privacidad.html': '/privacy-en'},
 }
 LOCALE = {'es': 'es_ES', 'en': 'en_GB'}
 ORG_ID, PERSON_ID, SITE_ID = SITE + '/#brava', SITE + '/#radha', SITE + '/#website'
